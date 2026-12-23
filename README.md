@@ -63,7 +63,7 @@
       <a href="https://github.com/hakunamatataIpaperanya/CWP-sjitrave">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/piscine_night.svg">
-          <img src="assets/piscine_day.svg" width="100%" alt="A yellow python floating in a pool in a doughnut ring, next to a 42 flag">
+          <img src="assets/piscine_day.svg" width="100%" alt="A yellow python with blue spots swimming in a pool, next to a 42 flag">
         </picture>
       </a>
       <br>

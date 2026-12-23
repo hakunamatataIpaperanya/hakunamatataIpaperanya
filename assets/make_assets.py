@@ -243,6 +243,7 @@ MOTION = {   # shared animations: svg() adds the ones a picture uses
     "ec": ".ec{animation:ec 6s steps(1) infinite}@keyframes ec{93%{opacity:1}96%{opacity:0}}",
     "br": ".br{animation:br 2s steps(1) infinite}@keyframes br{50%{transform:translateY(1px)}}",
     "sl": ".sl{animation:br 4s steps(1) infinite}@keyframes br{50%{transform:translateY(1px)}}",
+    "fl": ".fl{animation:fl 4s steps(1) infinite}@keyframes fl{80%{opacity:0}90%{opacity:1}}",
     "bl": ".bl{animation:bl 1.4s steps(1) infinite}@keyframes bl{50%{opacity:0}}",
 }
 
@@ -393,16 +394,17 @@ def build_cat(kind):
 WAIST = 13                 # everything above this row dips by one cell when a cat breathes
 
 
-def alive(cm, mouth, wide, shut, asleep, delay, waist, left=0):
+def alive(cm, mouth, wide, shut, asleep, delay, waist, left=0, extra=""):
     """Make a character breathe and blink. The part above row `waist` and right of column `left` dips by one cell.
 
     `mouth` is in half cells, `wide` and `shut` are the open and closed eyes. `delay` keeps a row of characters out of step.
+    `extra` is anything else that moves with the head.
     """
     top = {c: v for c, v in cm.items() if c[1] <= waist and c[0] >= left}
     rest = {c: v for c, v in cm.items() if c[1] >= waist or c[0] < left}
     face = at(0, 0, .5, paths(mouth))
     face += paths(shut) if asleep else group(paths(wide), "eo", delay) + group(paths(shut), "ec", delay)
-    return paths(rest) + group(paths(top) + face, "sl" if asleep else "br", delay)
+    return paths(rest) + group(extra + paths(top) + face, "sl" if asleep else "br", delay)
 
 
 def cat(kind, x, y, sc, asleep, delay=0):
@@ -1008,41 +1010,62 @@ def piscine(T):
     flag = {(x, y): BUT for x in range(73, 86) for y in range(2, 11) if x > 73 or y < 5 or y > 7}
     flag.update({(x + 76, y + 4): PL for x, y in rows_cells(["#.#.##.", "#.#...#", "###.##.", "..#.#..", "..#.###"])})
     s += rect(86, 1, 1, 15, "#c08a55") + paths(flag)
-    s += group(paths(humps()), "br", 1) + rect(54, 29, 40, 1, light)
-    s += at(14, 16, 1, paths(dict.fromkeys(ell(20, 18.6, 19, 2.6), deep)) + group(swimmer(night), "br"))
-    return picture(s, w, h, T, "A yellow python swimming in a pool with a doughnut ring, next to a 42 flag")
+    shadow = {(x + 14, y + 4) for y, row in enumerate(PYTHON) for x, ch in enumerate(row) if y > 24 and ch != "."}
+    s += paths(dict.fromkeys(shadow, deep)) + at(14, 2, 1, python(night))
+    return picture(s, w, h, T, "A yellow python with blue spots swimming in a pool, next to a 42 flag")
 
 
-SNAKE = ("#ffe28f", "#fff0bf", "#f8ca5e", "#bf8526")     # base, light, shade, outline
+PYTHON = ["...........................#####..........................................",
+          ".........................##lllll##........................................",
+          ".......................##lllllllloo##.....................................",
+          "......................#lhhhlooooooooo#....................................",
+          ".....................#llhloooooooooooo#...................................",
+          "....................#lloooooooooooooooo#..................................",
+          "....................#loooooooooooooooooo#.................................",
+          "..................###oooooooooooooooooooo#................................",
+          ".................#l#ooooooooooooooooooooo#................................",
+          ".................#o#soooooooooooooooooooo#................................",
+          "................#oo#sooooooooooooooooooo#.................................",
+          "................#ooo#ssoooooooooooooooo#..................................",
+          "................#oooo#ssssooooooooooooo#..................................",
+          "................#ooooo##sssssssssoooo##...................................",
+          ".................#oooooo##sssssss####.....................................",
+          ".................#sooobboo#######.........................................",
+          "..................#sobbbboo#..............................................",
+          "..................#soobboooo#.............................................",
+          ".............######ooooooooo#.............................................",
+          ".........####lllllloooooooooo#............................................",
+          "......###lllllllllooooooooooo#............................................",
+          "....##lllbbooooooobbooooooooo#............................................",
+          "...#lllobbbbooooobbbboooooos#.........................................##..",
+          "..#looooobbooooooobbooooooss#........................................#ll#.",
+          "..#oooooooooooooooooooossss#..........###########....................#oo#.",
+          ".#oooooooosssssssssssssss##........###lllllllllll###.................#oo#.",
+          ".#ooooosssss#############........##llllooooooooooollll##............#ooo#.",
+          ".#obbooo###....................##lllloooooobboooooooolll##..........#ooo#.",
+          ".#bbbbooo#...................##llllooooooobbbbooooooooolll##.......#ooos#.",
+          ".#obboooll###.............###lllloooooooooobbooooooobbooollll##..##loos#..",
+          ".#ooooooollll##.......####llllloobbooooossssssssooobbbbooooolll##llooos#..",
+          ".#oooooooooolll#######lllllooooobbbbossss######ssssobboooooooolllobboos#..",
+          "..#sooooooooobblllllllobbooooooosbbssss##......##ssssooooobbooooobbbbs#...",
+          "...#ssoooooobbbboooooobbbbooooossss####..........##sssssobbbbooooobbs#....",
+          "....#sssooooobboooooooobboooossss##................###ssssbbsssssso##.....",
+          ".....##ssssooooooooooooossssss###.....................####ssssssss#.......",
+          ".......###sssssssssssssssss###............................########........",
+          "..........#################..............................................."]
 
 
-def humps():
-    """The rest of the python, curving out of the water behind the ring."""
-    tail = {(x + 87, y + 24) for x, y in rows_cells(["...##", "..###", ".###.", "###..", "###.."])}
-    cm = {}
-    for part in (ell(62.5, 30, 7, 8), ell(78, 30, 5.6, 6.6), tail):
-        cm.update(blob({c for c in part if c[1] < 29}, *SNAKE))
-    spots = ((57, 26), (61, 24), (66, 25), (74, 27), (77, 25), (81, 27))
-    cm.update({(x + i, y + j): "#7dbdf2" for x, y in spots for i in (0, 1) for j in (0, 1)})
-    return {c: col for c, col in cm.items() if c[1] < 29}
-
-
-def swimmer(night):
-    """The back of the ring, the snake, then the front of the ring."""
-    outer, hole = ell(20, 13, 19, 6.4), ell(20, 11.6, 11.5, 3)
-    dough = {(x, y): "#f3c795" if y >= 16 + x // 3 % 2 else "#ff9dbd" if y > 8 else "#ffc9da" for x, y in outer}
-    dough.update(dict.fromkeys(ring(outer), "#d4688a"))
-    for x, y, col in ((4, 11, BUT), (10, 14, WHITE), (18, 16, LAV), (26, 15, BUT), (33, 13, WHITE)):
-        dough.update({(x, y): col, (x + 1, y): col})
-    snake = blob(ell(20, .4, 8.4, 6.6) | {(x, y) for y in range(5, 15) for x in range(15 - y // 9, 25 + y // 9)}, *SNAKE, .5)
-    snake.update({(x, y): "#7dbdf2" for x in (15, 16, 19, 20, 23, 24) for y in (9, 10)})
-    snake.update({(x, 2): BLUSH for x in (13, 14, 25, 26)})
-    lids, pupils = ((x, 1) for x in (15, 16, 17, 22, 23, 24)), ((x, y) for x in (16, 23) for y in (0, 1))
-    snake.update(dict.fromkeys(lids if night else pupils, INK))
-    mouth = {(37 + i, 4 + j): INK for i, j in ((0, 0), (2, 0), (3, 0), (5, 0), (1, 1), (4, 1))}
-    mouth.update({(39 + i, 6 + j): "#ff6f9b" for i, j in ((0, 0), (1, 0), (0, 1), (1, 1))})
-    back, front = ({c: v for c, v in dough.items() if c not in hole and (c[1] < 12) == rear} for rear in (True, False))
-    return paths(back) + paths(snake) + at(0, 0, .5, paths(mouth)) + paths(front)
+def python(asleep):
+    """A long python in the two Python colours. By day it flicks its tongue."""
+    eye, edge = "#3b2a3f", "#a3671d"
+    cm = rows_cm(PYTHON, {"#": edge, "o": "#ffdc6b", "l": "#fff2b8", "h": WHITE, "s": "#f5bd49", "b": "#6aa9ee"})
+    cm.update(dict.fromkeys([(x, y) for x in (28, 29, 30) for y in (8, 9)], "#ff9fb8"))
+    cm.update(dict.fromkeys([(39, 6), (34, 9), (35, 10), (36, 10), (37, 10), (38, 9)], edge))       # nostril and smile
+    wide = {(x, y): eye for x in (32, 33, 34) for y in (4, 5, 6, 7)}
+    wide.update(dict.fromkeys([(32, 4), (33, 4), (32, 5)], WHITE))
+    shut = dict.fromkeys([(31, 6), (32, 7), (33, 7), (34, 7), (35, 6)], eye)
+    tongue = paths(dict.fromkeys([(42, 9), (43, 9), (44, 9), (45, 8), (46, 7), (45, 10), (46, 11)], "#f0527f"))
+    return alive(cm, {}, wide, shut, asleep, 1, 14, extra=tongue if asleep else group(tongue, "fl"))
 
 
 def picture(scene, w, h, T, label, css=""):
