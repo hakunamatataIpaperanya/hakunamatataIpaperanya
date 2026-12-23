@@ -1,34 +1,32 @@
-<!-- The pictures follow your GitHub theme: a picnic in light mode, everyone asleep in dark mode. assets/make_assets.py draws them. -->
+<!-- The pictures follow your GitHub theme: the cat ghosts are awake in light mode and asleep in dark mode. assets/make_ghost.py draws them. -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/picnic_night.svg">
-    <img src="assets/picnic_day.svg" width="840" alt="Hi, I'm Sidaporn: data scientist, data analyst, AI engineer. Three jelly cats have a picnic on a green hill">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_banner_night.svg">
+    <img src="assets/ghost_banner_day.svg" width="840" alt="Hi, I'm Sidaporn: data scientist, data analyst, AI engineer. A cat ghost floats above the clouds">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/typing_night.svg">
-    <img src="assets/typing_day.svg" width="840" alt="hi! I'm Sidaporn, nice to meet you · data science student at KMITL · I turn messy data into cute insights · curious about AI, NLP and LLMs · always learning (and snacking)">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_typing_night.svg">
+    <img src="assets/ghost_typing_day.svg" width="840" alt="Data science student at KMITL · I turn messy data into clear insights · curious about AI, NLP and LLMs · always learning">
   </picture>
 </p>
 
 <p align="center">
-  <a href="#about"><img src="assets/button_about.svg" alt="About"></a>
-  <a href="#projects"><img src="assets/button_projects.svg" alt="Projects"></a>
-  <a href="#skills"><img src="assets/button_skills.svg" alt="Skills"></a>
-  <a href="#contact"><img src="assets/button_contact.svg" alt="Contact"></a>
+  <a href="#about"><img src="assets/ghost_button_about.svg" alt="About"></a>
+  <a href="#projects"><img src="assets/ghost_button_projects.svg" alt="Projects"></a>
+  <a href="#skills"><img src="assets/ghost_button_skills.svg" alt="Skills"></a>
+  <a href="#contact"><img src="assets/ghost_button_contact.svg" alt="Contact"></a>
 </p>
 
-<p align="center"><sub>☀️ light mode = picnic time &nbsp;·&nbsp; 🌙 switch GitHub to dark mode and the cats fall asleep</sub></p>
-
-<p align="center"><img src="assets/hearts.svg" width="840" alt=""></p>
+<p align="center"><img src="assets/ghost_divider.svg" width="840" alt=""></p>
 
 <a id="about"></a>
 
-## ✿ about me
+## about me
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/player_card_night.svg">
-    <img src="assets/player_card_day.svg" width="840" alt="Player card. Player: Sidaporn J. Class: data scientist. Guild: KMITL DSBA. Quest: AI engineer. Moves: LLM agents, RAG evaluation, clustering, dashboards">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_profile_night.svg">
+    <img src="assets/ghost_profile_day.svg" width="840" alt="Profile. Name: Sidaporn J. Role: data scientist. School: KMITL DSBA. Goal: AI engineer. Focus: LLM agents, RAG evaluation, clustering, dashboards">
   </picture>
 </p>
 
@@ -36,11 +34,11 @@
 
 🎓 B.Sc. Information Technology – Data Science and Business Analytics, **KMITL** (2023 – present)
 
-<p align="center"><img src="assets/hearts.svg" width="840" alt=""></p>
+<p align="center"><img src="assets/ghost_divider.svg" width="840" alt=""></p>
 
 <a id="projects"></a>
 
-## 🌟 projects
+## projects
 
 <table>
   <tr>
@@ -61,34 +59,34 @@
   </tr>
 </table>
 
-<p align="center"><img src="assets/hearts.svg" width="840" alt=""></p>
+<p align="center"><img src="assets/ghost_divider.svg" width="840" alt=""></p>
 
 <a id="skills"></a>
 
-## 🎒 inventory
+## skills
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/inventory_night.svg">
-    <img src="assets/inventory_day.svg" width="840" alt="Skills. Languages: Python, SQL, R, JavaScript, HTML, CSS. ML and data libraries: PyTorch, Scikit-learn, Pandas, NumPy, SciPy, Polars, Matplotlib. Tools: Power BI, Excel, SPSS, NoSQL, Docker, Neo4j">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_skills_night.svg">
+    <img src="assets/ghost_skills_day.svg" width="840" alt="Skills. Languages: Python, SQL, R, JavaScript, HTML, CSS. ML and data libraries: PyTorch, Scikit-learn, Pandas, NumPy, SciPy, Polars, Matplotlib. Tools: Power BI, Excel, SPSS, NoSQL, Docker, Neo4j">
   </picture>
 </p>
 
-<p align="center"><img src="assets/hearts.svg" width="840" alt=""></p>
+<p align="center"><img src="assets/ghost_divider.svg" width="840" alt=""></p>
 
 <a id="contact"></a>
 
-## 💌 say hi
+## contact
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/sidaporn-jitraveewon-901766412"><img src="assets/button_linkedin.svg" alt="LinkedIn"></a>
-  <a href="mailto:sidaporn.jitraveewon@gmail.com"><img src="assets/button_email.svg" alt="Email"></a>
-  <a href="Sidaporn_Jitraveewon_CV.pdf"><img src="assets/button_cv.svg" alt="My CV"></a>
+  <a href="https://www.linkedin.com/in/sidaporn-jitraveewon-901766412"><img src="assets/ghost_button_linkedin.svg" alt="LinkedIn"></a>
+  <a href="mailto:sidaporn.jitraveewon@gmail.com"><img src="assets/ghost_button_email.svg" alt="Email"></a>
+  <a href="Sidaporn_Jitraveewon_CV.pdf"><img src="assets/ghost_button_cv.svg" alt="My CV"></a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/footer_night.svg">
-    <img src="assets/footer_day.svg" width="840" alt="Thanks for visiting, see you again. Four jelly cats walk home under bunting">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_footer_night.svg">
+    <img src="assets/ghost_footer_day.svg" width="840" alt="Thanks for visiting. Three cat ghosts float above the clouds">
   </picture>
 </p>
