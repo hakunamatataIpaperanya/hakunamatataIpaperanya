@@ -45,33 +45,17 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/hakunamatataIpaperanya/project-jurassic">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/jurassic_night.svg">
-          <img src="assets/jurassic_day.svg" width="100%" alt="A little long-neck dinosaur beside a volcano that puffs hearts, with fossils in the ground">
-        </picture>
-      </a>
-      <br>
-      <b>Project Jurassic</b><br>
-      <i>Thailand fossil atlas · senior project</i>
-      <br><br>
-      Predicts where fossils are likely to be found and identifies what you found. AUC <b>0.887</b> on unseen areas, with in-browser ONNX models on Cloudflare.
-      <br><br>
+      <img src="assets/icon_dinocat.svg" width="64" align="left" alt="cat in a dino costume">
+      <b>Project Jurassic</b><br><sub>Thailand fossil atlas · senior project</sub>
+      <br clear="left">
+      Predicts where fossils are likely to be found and identifies what you found. AUC <b>0.887</b> on unseen areas, with in-browser ONNX models on Cloudflare.<br>
       <a href="https://github.com/hakunamatataIpaperanya/project-jurassic">repo</a> · <a href="https://project-jurassic.roject--urassic.workers.dev">live demo ↗</a>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/hakunamatataIpaperanya/CWP-sjitrave">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/piscine_night.svg">
-          <img src="assets/piscine_day.svg" width="100%" alt="A yellow python with blue spots swimming in a pool, next to a 42 flag">
-        </picture>
-      </a>
-      <br>
-      <b>Discovery Piscine @ 42 Bangkok</b><br>
-      <i>python bootcamp · side quest</i>
-      <br><br>
-      From the very first <code>print(42)</code> to the final boss, <b>RUSH: Checkmate</b>, all logged as a pixel adventure.
-      <br><br>
+      <img src="assets/icon_snek.svg" width="64" align="left" alt="snake">
+      <b>Discovery Piscine @ 42 Bangkok</b><br><sub>python bootcamp · side quest</sub>
+      <br clear="left">
+      From the very first <code>print(42)</code> to the final boss, <b>RUSH: Checkmate</b>, all logged as a pixel adventure.<br>
       <a href="https://github.com/hakunamatataIpaperanya/CWP-sjitrave">repo</a>
     </td>
   </tr>
