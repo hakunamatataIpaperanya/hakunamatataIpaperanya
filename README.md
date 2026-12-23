@@ -48,7 +48,7 @@
       <a href="https://github.com/hakunamatataIpaperanya/project-jurassic">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/jurassic_night.svg">
-          <img src="assets/jurassic_day.svg" width="100%" alt="Dino the jelly cat digging for fossils beside a volcano that puffs hearts">
+          <img src="assets/jurassic_day.svg" width="100%" alt="A little long-neck dinosaur beside a volcano that puffs hearts, with fossils in the ground">
         </picture>
       </a>
       <br>

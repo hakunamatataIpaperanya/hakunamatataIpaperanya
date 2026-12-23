@@ -393,14 +393,24 @@ def build_cat(kind):
 WAIST = 13                 # everything above this row dips by one cell when a cat breathes
 
 
+def alive(cm, mouth, wide, shut, asleep, delay, waist, left=0):
+    """Make a character breathe and blink. The part above row `waist` and right of column `left` dips by one cell.
+
+    `mouth` is in half cells, `wide` and `shut` are the open and closed eyes. `delay` keeps a row of characters out of step.
+    """
+    top = {c: v for c, v in cm.items() if c[1] <= waist and c[0] >= left}
+    rest = {c: v for c, v in cm.items() if c[1] >= waist or c[0] < left}
+    face = at(0, 0, .5, paths(mouth))
+    face += paths(shut) if asleep else group(paths(wide), "eo", delay) + group(paths(shut), "ec", delay)
+    return paths(rest) + group(paths(top) + face, "sl" if asleep else "br", delay)
+
+
 def cat(kind, x, y, sc, asleep, delay=0):
-    """A whole jelly cat that breathes and blinks. `delay` keeps a row of them out of step."""
+    """A whole jelly cat."""
     cm, eye = build_cat(kind)
-    head, feet = ({c: v for c, v in cm.items() if (c[1] <= WAIST) == up or c[1] == WAIST} for up in (True, False))
-    shut, wide = (paths(dict.fromkeys(local(v), eye)) for v in (EYES_SHUT, EYES_OPEN))
-    mouth = at(0, 0, .5, paths({(hx + 2 * OX, hy + 2 * OY): eye for hx, hy in MOUTH_HALF}))
-    face = mouth + (shut if asleep else group(wide, "eo", delay) + group(shut, "ec", delay))
-    return at(x, y, sc, paths(feet) + group(paths(head) + face, "sl" if asleep else "br", delay))
+    wide, shut = (dict.fromkeys(local(v), eye) for v in (EYES_OPEN, EYES_SHUT))
+    mouth = {(hx + 2 * OX, hy + 2 * OY): eye for hx, hy in MOUTH_HALF}
+    return at(x, y, sc, alive(cm, mouth, wide, shut, asleep, delay, WAIST))
 
 
 # ------------------------------------------------------------------ small sprites
@@ -923,8 +933,48 @@ def fossils(T):
     return {**rows_cm(ammonite, pal, 58, 29), **rows_cm(bone, pal, 8, 31)}
 
 
+LONG_NECK = ["..............................########...",
+             ".............................#llllllll#..",
+             "............................#lhhooooooo#.",
+             "...........................#oohooooooooo#",
+             "...........................#oooooooooooo#",
+             "...........................#oooooooooooo#",
+             "...........................#occooooooocc#",
+             "...........................#ooooooooooo#.",
+             "........................#.#oooooooooo##..",
+             ".......................#p#oooooooo###....",
+             "..##................#.#pppooooooo#.......",
+             ".#ll#..........#...#p#llllooooooo#.......",
+             ".#ool#....#...#p###pppooooooooooo#.......",
+             ".#oooo#..#p###ppplllllooooossoooo#.......",
+             "..#oooo##pppllllloooooooooooooooo#.......",
+             "..#oooolllllooooooossooooooooooo#........",
+             "...#ooooooooosooooossooooooooooo#........",
+             "....#ooooooooooooooooooosoooooo#.........",
+             ".....#oooooooooooooooooooooooo#..........",
+             "......#ooooooooooowwwwoooooooo#..........",
+             ".......##oooooooowwwwwwooooooo#..........",
+             ".........###ooooowwwwwwooooosss#.........",
+             "............#oooo#wwwww#oooo#ss#.........",
+             "............#oooo#sss###oooo#ss#.........",
+             "............#oooo#sss#.#oooo#ss#.........",
+             "............#owow####..#owow###..........",
+             ".............####.......####............."]
+
+
+def dinosaur(asleep, delay=0):
+    """A little long-neck, like Phuwiangosaurus, whose fossils were found in Thailand."""
+    eye = "#1f5a43"
+    cm = rows_cm(LONG_NECK, {"#": "#379b72", "o": "#b4edd0", "l": "#dcf9ea", "h": WHITE, "s": "#8fdab6", "w": "#f1fdf7",
+                             "p": "#ffa9c9", "c": "#ff9fc0"})
+    wide = {(x, y): eye for x in (31, 37) for y in (4, 5)}
+    shut = {(x + i, 5): eye for x in (31, 37) for i in (-1, 0, 1)}
+    mouth = {(67, 11): eye, (68, 12): eye, (69, 12): eye, (70, 11): eye}
+    return alive(cm, mouth, wide, shut, asleep, delay, 10, 22)           # only the head and neck nod
+
+
 def jurassic(T):
-    """Dino on a dig: a sleepy volcano that puffs hearts, and fossils tucked into the soil."""
+    """A dinosaur beside a volcano that puffs hearts, with fossils tucked into the soil."""
     night, w, h = T["night"], 97, 42
     s = sky(T["sky"][1:] if night else ["#ffe6d3", "#ffeddd", "#fff4e8", "#f4f6ec"], w, 28)
     lit, dim, lava = ("#7362a8", "#5d4d93", "#e58a74") if night else ("#c3a0d2", "#ac86bf", "#ff9a6b")
@@ -938,10 +988,10 @@ def jurassic(T):
     ground = {(x, y): tip if y == 26 else grass if y < 29 - (x % 7 < 3) else soil[y > 35]
               for x in range(w) for y in range(26, h)}
     puff = group(paths(rows_cm(HEART, {"#": "#ff9dbd", "h": "#ff9dbd"})), "puff")
-    s += paths(peak) + at(73.5, 2, 1, puff) + paths({**ground, **fossils(T)}) + cat("dinocat", 26, 8, 1, night, 2)
+    s += paths(peak) + at(73.5, 2, 1, puff) + paths({**ground, **fossils(T)}) + at(10, 2, 1, dinosaur(night, 2))
     css = (".puff{animation:puff 5s linear infinite}@keyframes puff{0%{transform:translateY(7px);opacity:0}25%,60%{opacity:1}"
            "100%{transform:translate(-3px,-4px);opacity:0}}")
-    return picture(s, w, h, T, "Dino the jelly cat digging for fossils beside a volcano that puffs hearts", css)
+    return picture(s, w, h, T, "A little long-neck dinosaur beside a volcano that puffs hearts, with fossils in the ground", css)
 
 
 def piscine(T):
