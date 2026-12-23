@@ -422,14 +422,9 @@ def flowers(T, spots):
     return paths(cm)
 
 
-
-
-# ------------------------------------------------------------------ snacks (one per skill)
-# Every skill is a bite that puns on its tool. They live on a half-cell grid (`fine`), so the faces can use the
-# same tiny ω mouth as the cats.
-SLEEPY = False             # set by snack(): are the faces drawn with their eyes shut?
-
-
+# ------------------------------------------------------------------ skill icons
+# One small object per skill that hints at the tool, never a face. They are drawn on a half-cell grid: `fine` turns
+# whole cells into half cells, and the rounder ones (scipy, matplotlib) use the half cells directly.
 def fine(cm):
     return {(2 * x + i, 2 * y + j): c for (x, y), c in cm.items() for i in (0, 1) for j in (0, 1)}
 
@@ -446,39 +441,21 @@ def blob(cells, base, light, shade, edge, lit=.45):
     return cm
 
 
-def eyes(fm, xs, y, eye=INK, tall=2):
-    """Upright eyes, or little closed lids when the page is in its night-time half."""
-    for x in xs:
-        if SLEEPY:
-            fm.update({(2 * x - 1 + i, 2 * (y + tall) - 2): eye for i in range(4)})
-        else:
-            fm.update(fine({(x, y + j): eye for j in range(tall)}))
+def _python():                                                           # two interlocking snakes
+    blue = {(x, y) for x in range(4, 11) for y in range(4)} - {(4, 0), (10, 0), (4, 3), (5, 3), (6, 3), (7, 3)}
+    blue |= {(x, y) for x in range(11) for y in range(4, 7)} | {(x, y) for x in range(3) for y in range(7, 11)}
+    blue -= {(0, 4), (0, 10), (10, 6)}
+    yellow = {(14 - x, 14 - y) for x, y in blue}
+    return fine({**blob(blue, "#6fb1ee", "#a6d2fa", "#5b9fe0", "#3f72b3"),
+                 **blob(yellow, "#ffdc78", "#fff0bf", "#f8ca5e", "#bf8526")})
 
 
-def smile(fm, x1, x2, y, eye=INK, blush=BLUSH, tall=2):
-    """Eyes in columns x1 and x2, blush beside them, ω in between (whole-cell coordinates)."""
-    eyes(fm, (x1, x2), y, eye, tall)
-    if blush:
-        fm.update(fine({(x, y + tall): blush for x in (x1 - 2, x1 - 1, x2 + 1, x2 + 2) if (2 * x, 2 * (y + tall)) in fm}))
-    mx, my = x1 + x2 - 2, 2 * (y + tall) - 1
-    fm.update({(mx + i, my + j): eye for i, j in ((0, 0), (2, 0), (3, 0), (5, 0), (1, 1), (4, 1))})
-    return fm
-
-
-def _python():
-    pal = {"#": "#bf8526", "o": "#ffe28f", "s": "#f8ca5e", "y": "#7dbdf2", "W": WHITE, "r": "#ff6f8f"}
-    return smile(fine(rows_cm([".....######.....", "....#oooooo#....", "...#oWoooooo#...", "...#oooooooo#...",
-                               "...#oooooooo#...", "...#oooooooo#...", "....#sssrss#....", "..#####srs#####.",
-                               ".#oooo#####oooo#", "#oWoooooooooooo#", "#oyyoyyoyyoyyos#", "#ssssssssssssss#",
-                               ".##############."], pal)), 5, 10, 3)
-
-
-def _sql():
-    pal = {"#": "#356555", "w": "#fffaf0", "g": "#efe3d0", "s": "#ff9a6b", "y": "#ffe08a", "n": "#5d9c86", "l": "#86c2ab"}
-    fm = fine(rows_cm(["...########...", ".##wwwwwwww##.", "#wwwwsssswwww#", "#wwwssyysswww#", "#gwwwsssswwwg#",
-                       "##ggwwwwwwgg##", "#n##########n#", "#nnnnnnnnnnnn#", "#nnnnnnnnnnnn#", "#nnnnnnnnnnnn#",
-                       "#llnnnnnnnnll#", "#nnllllllllnn#", "#nnnnnnnnnnnn#", ".##nnnnnnnn##.", "...########..."], pal))
-    return smile(fm, 4, 9, 7, eye="#fffaf0", blush="#ffb0c4")
+def _sql():                                                              # a sushi roll shaped like a database
+    pal = {"#": "#356555", "w": "#fffaf0", "g": "#efe3d0", "s": "#ff9a6b", "y": "#ffe08a", "n": "#5d9c86", "l": "#a5d9c5"}
+    return fine(rows_cm(["...########...", ".##wwwwwwww##.", "#wwwwsssswwww#", "#wwwssyysswww#", "#gwwwsssswwwg#",
+                         "##ggwwwwwwgg##", "#n##########n#", "#nnnnnnnnnnnn#", "#lnnnnnnnnnnl#", "#nllnnnnnnlln#",
+                         "#nnnllllllnnn#", "#lnnnnnnnnnnl#", "#nllnnnnnnlln#", "#nnnllllllnnn#", ".##nnnnnnnn##.",
+                         "...########..."], pal))
 
 
 def _r():
@@ -490,74 +467,67 @@ def _r():
     return fm
 
 
-def _javascript():
-    cells = {(x, y) for x in range(1, 14) for y in range(1, 14)} - {(1, 1), (13, 1), (1, 13), (13, 13)}
-    fm = fine(blob(cells, "#ffe169", "#fff3b8", "#f8cc45", "#b98a1d", .62))
-    for ox, rows in ((6, ["..#", "..#", "..#", "#.#", ".#."]), (10, [".##", "#..", ".#.", "..#", "##."])):
-        fm.update(fine({(x + ox, y + 8): "#8a6312" for x, y in rows_cells(rows)}))
-    return smile(fm, 4, 9, 3)
+def _javascript():                                                       # a block of butter with the JS mark
+    cells = {(x, y) for x in range(1, 15) for y in range(1, 15)} - {(1, 1), (14, 1), (1, 14), (14, 14)}
+    cm = blob(cells, "#ffe169", "#fff3b8", "#f8cc45", "#b98a1d", .62)
+    for ox, rows in ((4, ["...#", "...#", "...#", "...#", "#..#", "#..#", ".##."]),
+                     (9, [".###", "#...", "#...", ".##.", "...#", "...#", "###."])):
+        cm.update({(x + ox, y + 6): "#7a5510" for x, y in rows_cells(rows)})
+    return fine(cm)
 
 
-def _html():
-    bun = {(x, y) for x, y in ell(8, 7.5, 7.4, 7) if y < 8}
-    fm = fine(blob(bun, "#ffb870", "#ffd6a3", "#f79d4f", "#b8622a", .6))
-    pal = {"#": "#b8622a", "g": "#9ddf8d", "G": "#6fbf6a", "m": "#a9643f", "y": "#ffdc70", "b": "#ffc78a", "B": "#f0a35c"}
-    fm.update(fine(rows_cm(["GgggGgggGgggGggg", "#yyyyymyyyyymyy#", "#mmmmmmmmmmmmmm#", "#bbbbbbbbbbbbbb#",
-                            ".#BBBBBBBBBBBB#.", "..############.."], pal, 0, 8)))
-    for ox, rows in ((2, ["..#", ".#.", "#..", ".#.", "..#"]), (7, [".#", ".#", "##", "#.", "#."]),
-                     (11, ["#..", ".#.", "..#", ".#.", "#.."])):                 # </> doubles as a >_< face
-        fm.update(fine({(x + ox, y + 2): "#8a3f16" for x, y in rows_cells(rows)}))
-    fm.update(fine({c: "#ff8f9f" for c in ((2, 7), (3, 7), (12, 7), (13, 7))}))
-    return fm
+def _html():                                                             # the HTML5 shield
+    pal = {"#": "#c4552a", "o": "#ffa673", "O": "#f78a52", "w": "#fffaf2"}
+    return fine(rows_cm(["##############", "#ooooooOOOOOO#", "#oowwwwwwwwOO#", "#oowwwwwwwwOO#", "#oowwooOOOOOO#",
+                         "#oowwwwwwwOOO#", "#oowwwwwwwwOO#", "#ooooooOOwwOO#", "#oowwooOOwwOO#", "#oowwwwwwwwOO#",
+                         "#ooowwwwwwOOO#", ".#oooooOOOOO#.", ".#oooooOOOOO#.", "..##oooOOO##..", "....##oO##....",
+                         "......##......"], pal))
 
 
-def _css():
+def _css():                                                              # a cupcake, because CSS is the frosting
     pal = {"r": "#ff5f8d", "w": "#ffd0de", "#": "#4f7fb5", "f": "#8ccbf5", "F": "#c4e6fd", "p": "#ffb3cd", "P": "#ffd6e4",
-           "e": "#7d68c9", "u": "#efe9ff", "v": "#cdbbff"}
-    fm = fine(rows_cm([".....rr.rr.....", ".....rwrrr.....", "......rrr......", "....###r###....", "...#PPpppff#...",
-                       "..#PpppffffF#..", "..#ffffffppp#..", ".#FFfffpppppp#.", ".#fffppppppff#.", "..###########..",
-                       "..euvvuvuvvue..", "..euvvuvuvvue..", "..euvvuvuvvue..", "...evvuvuvve...", "...eeeeeeeee..."], pal))
-    return smile(fm, 5, 9, 10)
+           "e": "#7d68c9", "u": "#efe9ff", "v": "#cdbbff", "y": "#ffe08a"}
+    return fine(rows_cm([".....rr.rr.....", ".....rwrrr.....", "......rrr......", "....###r###....", "...#PPpppff#...",
+                         "..#PpppfyffF#..", "..#ffffffppp#..", ".#FFyffpppppp#.", ".#fffpppppyff#.", "..###########..",
+                         "..euvvuvuvvue..", "..euvvuvuvvue..", "..euvvuvuvvue..", "...evvuvuvve...", "...eeeeeeeee..."], pal))
 
 
-def _pytorch():
-    pal = {"#": "#d9502b", "o": "#ff8f52", "y": "#ffd96f"}
-    return smile(fine(rows_cm(["......#......", ".....#o#.....", ".....#oo#....", "....#ooo#....", "..#.#oooo#...",
-                               ".#o##ooooo#..", ".#ooooyyooo#.", "#oooyyyyyooo#", "#ooyyyyyyyoo#", "#ooyyyyyyyoo#",
-                               "#ooyyyyyyyoo#", ".#ooyyyyyoo#.", "..#ooooooo#..", "...#######..."], pal)),
-                 4, 8, 8, eye="#6b2d1a", blush="#ff7f7f")
+def _pytorch():                                                          # the torch's flame
+    pal = {"#": "#d9502b", "o": "#ff8f52", "y": "#ffd96f", "w": "#fff6cf"}
+    return fine(rows_cm(["......#......", ".....#o#.....", ".....#oo#....", "....#ooo#....", "..#.#oooo#...",
+                         ".#o##ooooo#..", ".#ooooyooo#..", "#ooooyyoooo#.", "#oooyyyyooo#.", "#ooyyyyyyooo#",
+                         "#ooyywwyyyoo#", "#ooyywwwyyoo#", ".#ooywwwyoo#.", "..#ooyyyoo#..", "...#######..."], pal))
 
 
-def _sklearn():
-    fm = fine({(6, 2): "#5fae62", (7, 1): "#8fd88a", (8, 1): "#8fd88a", (8, 0): "#5fae62", (9, 1): "#5fae62"})
-    fm.update(fine(blob(ell(6.3, 8.5, 5.4, 5.6), "#ffb25e", "#ffd49a", "#f79a42", "#c96f1d")))
-    fm.update(fine({(6, 2): "#5fae62"}))
-    smile(fm, 3, 7, 7)
-    fm.update(fine(blob(ell(12.5, 10.5, 3.3, 3.3), "#86aaf0", "#b9cffb", "#6489d6", "#41619f")))
-    fm.update(fine({(12, 8): "#41619f"}))
-    eyes(fm, (11, 14), 11, "#26396b", 1)
-    return fm
+def _sklearn():                                                          # orange and blue, like its logo
+    cm = {**blob(ell(6.3, 9, 5.8, 5.8), "#ffb25e", "#ffd49a", "#f79a42", "#c96f1d"),
+          **{(6, 2): "#5fae62", (7, 1): "#8fd88a", (8, 1): "#8fd88a", (8, 0): "#5fae62", (9, 1): "#5fae62"},
+          **dict.fromkeys(((3, 10), (6, 8), (5, 12)), "#e8842f")}
+    cm.update(blob(ell(12.5, 11.5, 3.3, 3.3), "#86aaf0", "#b9cffb", "#6489d6", "#41619f"))
+    cm.update(dict.fromkeys(((12, 9), (11, 10), (12, 10), (13, 10), (12, 11)), "#41619f"))
+    return fine(cm)
 
 
-def _pandas():
-    dark = "#574f66"
-    fm = fine(blob(ell(3.2, 3.6, 2.6, 2.6) | ell(12.8, 3.6, 2.6, 2.6), dark, dark, dark, "#433c50"))
-    fm.update(fine(blob(ell(8, 8.6, 7, 5.9), WHITE, WHITE, "#e9e6f1", "#8d859c", .6)))
-    for patch in ([(3, 9), (4, 9), (3, 8), (4, 8), (5, 8), (4, 7), (5, 7), (3, 10), (4, 10)],):
-        fm.update(fine({(x if left else 15 - x, y): dark for x, y in patch for left in (True, False)}))
-    eyes(fm, (4, 11), 8, WHITE, 1)
-    fm.update(fine({(2, 11): "#ffb3c8", (3, 11): "#ffb3c8", (12, 11): "#ffb3c8",
-                    (13, 11): "#ffb3c8"}))
-    fm.update({(x, 18): dark for x in range(14, 18)})
-    fm.update({(x, y): dark for x, y in ((15, 19), (16, 19), (13, 20), (15, 20), (16, 20), (18, 20), (14, 21), (17, 21))})
-    return fm
+def _pandas():                                                           # bamboo, a panda's favourite
+    cm, dark, light = {}, "#3f8f55", "#8fd486"
+    for x0, top in ((3, 0), (9, 3)):
+        for y in range(top, 16):
+            if (y - top) % 5:
+                cm.update({(x0, y): dark, (x0 + 1, y): "#c5efb4", (x0 + 2, y): light, (x0 + 3, y): dark})
+            else:
+                cm.update(dict.fromkeys([(x, y) for x in range(x0 - 1, x0 + 5)], dark))
+    for x, y, way in ((2, 4, -1), (2, 9, -1), (13, 7, 1), (13, 12, 1)):  # leaves grow from the joints
+        for i in range(3):
+            cm.update({(x + way * i, y - i): dark, (x + way * (i + 1), y - i): light})
+    return fine(cm)
 
 
-def _numpy():
+def _numpy():                                                            # a cube of numbers: an array
     pal = {"#": "#3f72b3", "t": "#d6edff", "f": "#93c8f8", "r": "#639fe0", "y": "#ffe08a"}
-    return smile(fine(rows_cm(["....###########", "...#tttyyttttt##", "..#tttyytttt##r#", ".#tttyyttttt#rr#",
-                               "############rrr#", *["#ffffffffff#rrr#"] * 6, "#ffffffffff#rr#.", "#ffffffffff#r#..",
-                               "#ffffffffff##...", "############...."], pal)), 3, 8, 7)
+    return fine(rows_cm(["...#############", "..#ttt#ttt#ttt##", ".#ttt#ttt#ttt#r#", "#############rr#", "#fff#fff#fff#rr#",
+                         "#fff#fff#fff#r##", "#fff#fff#fff##r#", "#############rr#", "#fff#yyy#fff#rr#", "#fff#yyy#fff#r##",
+                         "#fff#yyy#fff##r#", "#############rr#", "#fff#fff#fff#rr#", "#fff#fff#fff#r#.", "#fff#fff#fff##..",
+                         "#############..."], pal))
 
 
 def _scipy():
@@ -573,100 +543,82 @@ def _scipy():
     return fm
 
 
-def _polars():
-    fm = fine(blob(ell(3.6, 3.6, 2.4, 2.4) | ell(12.4, 3.6, 2.4, 2.4), "#f4faff", WHITE, "#f4faff", "#7fa6c9"))
-    fm.update(fine({c: "#ffc9d8" for c in ((3, 3), (12, 3))}))
-    fm.update(fine(blob(ell(8, 8.3, 7, 5.7), "#f4faff", WHITE, "#d6e8f6", "#7fa6c9", .6)))
-    smile(fm, 4, 11, 7, eye="#3c5570", blush="#ffb3c8")
-    fm.update(fine({(7, 8): "#3c5570", (8, 8): "#3c5570"}))
-    return fm
+def _polars():                                                           # an ice pop from the north
+    pal = {"#": "#5f8fbd", "o": "#a9d8f7", "l": "#d6eefd", "s": "#8cc4ee", "w": WHITE, "t": "#f3cfa0", "T": "#b98a55"}
+    return fine(rows_cm(["...######...", "..#llllll#..", ".#llooooos#.", ".#looowoos#.", ".#lowowows#.", ".#loowwwos#.",
+                         ".#lwwwwwww#.", ".#loowwwos#.", ".#lowowows#.", ".#looowoos#.", ".#ooooooss#.", ".##########.",
+                         "....TttT....", "....TttT....", "....TttT....", ".....TT....."], pal))
 
 
-def _matplotlib():
+def _matplotlib():                                                       # a pie chart with one slice pulled out
     fm, cx, cy = {}, 14, 17
-    wedges = [(0, 180, "#ff9dbd", "#f584a8"), (180, 245, "#ffd772", "#ffd772"), (245, 308, "#8edcb3", "#8edcb3"),
-              (308, 360, "#8ccbf5", "#8ccbf5")]
-    for k, (a0, a1, col, low) in enumerate(wedges):
-        dx, dy = (3, -3) if k == 3 else (0, 0)
+    wedges = [(0, 95, "#ff9dbd"), (95, 180, "#cdbbff"), (180, 245, "#ffd772"), (245, 308, "#8edcb3"), (308, 360, "#8ccbf5")]
+    for a0, a1, col in wedges:
+        out = 3 if a1 == 360 else 0
         cells = {(x, y) for x in range(-2, 36) for y in range(-2, 36)
                  if math.hypot(x + .5 - cx, y + .5 - cy) <= 13
                  and a0 <= math.degrees(math.atan2(y + .5 - cy, x + .5 - cx)) % 360 < a1}
-        part = {c: "#b9764a" for c in ring(cells) | ring(ring(cells) | cells)}
-        for x, y in cells:
-            d = math.hypot(x + .5 - cx, y + .5 - cy)
-            part[(x, y)] = "#f0b478" if d > 11 else low if k == 0 and y > cy + 7 else col
-        fm = {**{(x + dx, y + dy): v for (x, y), v in part.items()}, **fm} if k == 3 else {**fm, **part}
-    return smile(fm, 4, 9, 9)
-
-
-def _powerbi():
-    fm = {}
-    for x0, top, cols in ((1, 8, ("#fff0b8", "#ffe59a", "#f7d470")), (6, 4, ("#ffe59a", "#ffd75e", "#f2c23f")),
-                          (11, 0, ("#ffd98a", "#fbc241", "#eaa928"))):
-        cells = {(x, y) for x in range(x0, x0 + 4) for y in range(top + 1, 14)}
-        light, base, shade = cols
-        fm.update(fine({**{c: "#b67a16" for c in ring(cells)},
-                        **{(x, y): light if y == top + 1 else shade if y > 11 else base for x, y in cells}}))
-        fm.update(fine({(x0, top + 4): BLUSH, (x0 + 3, top + 4): BLUSH}))
-        eyes(fm, (x0, x0 + 3), top + 3, tall=1)
-        fm.update({(2 * x0 + 3 + i, 2 * top + 8): INK for i in (0, 1)})
+        part = dict.fromkeys(ring(cells) | ring(ring(cells) | cells), "#b9764a")
+        part.update({(x, y): "#f0b478" if math.hypot(x + .5 - cx, y + .5 - cy) > 11 else col for x, y in cells})
+        part = {(x + out, y - out): c for (x, y), c in part.items()}
+        fm = {**part, **fm} if out else {**fm, **part}
     return fm
 
 
-def _excel():
-    fm = {}
+def _powerbi():                                                          # rising bars
+    cm = {}
+    for x0, top, light, base, shade in ((1, 8, "#fff0b8", "#ffe59a", "#f7d470"), (6, 4, "#ffeeb0", "#ffd75e", "#f2c23f"),
+                                        (11, 0, "#ffe2a0", "#fbc241", "#eaa928")):
+        cells = {(x, y) for x in range(x0, x0 + 4) for y in range(top + 1, 15)}
+        cm.update(dict.fromkeys(ring(cells), "#b67a16"))
+        cm.update({(x, y): light if x == x0 or y == top + 1 else shade if x == x0 + 3 else base for x, y in cells})
+    return fine(cm)
+
+
+def _excel():                                                            # a sheet of cells with an X
+    cm, dark = {}, "#4a8a50"
     for i in range(3):
         for j in range(3):
-            if (i, j) == (2, 0):
-                continue
-            cells = {(1 + 5 * i + a, 1 + 4 * j + b) for a in range(4) for b in range(3)}
-            fm.update(fine({**{c: "#4a8a50" for c in ring(cells, True)},
-                            **{(x, y): "#c9efbf" if y == 1 + 4 * j else "#7cc47b" if y == 3 + 4 * j else "#9ddc98"
-                               for x, y in cells}}))
-    fm.update(fine({(11, 0): "#4a8a50", (11, 1): "#9ddc98", (12, 3): "#9ddc98", (12, 4): "#4a8a50"}))
-    return smile(fm, 4, 11, 5, tall=2)
+            cells = {(5 * i + a, 5 * j + b) for a in range(4) for b in range(4)}
+            cm.update(dict.fromkeys(ring(cells, True), dark))
+            cm.update({(x, y): "#c9efbf" if y == 5 * j or x == 5 * i else "#9ddc98" for x, y in cells})
+    cm.update({(x, y): "#3f9155" if y < 10 else "#378249" for x in range(-1, 8) for y in range(3, 12)})
+    cm.update({(x + 1, y + 5): WHITE for x, y in rows_cells(["#...#", ".#.#.", "..#..", ".#.#.", "#...#"])})
+    return fine(cm)
 
 
-def _spss():
-    tall = [2, 2, 3, 4, 6, 8, 10, 11, 12, 12, 11, 10, 8, 6, 4, 3, 2, 2]                  # a bell curve, naturally
+def _spss():                                                             # a bell curve, naturally
+    tall = [2, 2, 3, 4, 6, 8, 10, 11, 12, 12, 11, 10, 8, 6, 4, 3, 2, 2]
     cells = {(x, y) for x, t in enumerate(tall) for y in range(13 - t, 13)}
-    rim = lambda cs: {c for c in cs if any((c[0] + i, c[1] + j) not in cs for i, j in ((1, 0), (-1, 0), (0, -1)))}
-    r1 = rim(cells)
-    r2 = rim(cells - r1)
-    fm = fine({**{c: "#d4688a" for c in ring(cells)}, **{c: "#fffdfa" if c[1] < 11 else "#f3e6ea" for c in cells},
-               **{c: "#ff9dbd" for c in r1}, **{c: "#ffd3e0" for c in r2}})
-    return smile(fm, 6, 11, 7)
+    cm = {(x, y): "#ff9dbd" if (x, y - 1) not in cells else "#ffc4d6" if x % 4 in (0, 1) else "#fff3f6" for x, y in cells}
+    return fine({**dict.fromkeys(ring(cells), "#d4688a"), **cm})
 
 
-def _nosql():
+def _nosql():                                                            # a leaf, as on the document database
     cells = {(x, y) for x in range(17) for y in range(17)
              if math.hypot(x - 1.8, y - 1.8) <= 11.5 and math.hypot(x - 13.2, y - 13.2) <= 11.5}
-    fm = fine({**{c: "#4a9a58" for c in ring(cells)},
-               **{(x, y): "#b9f0a5" if x + y < 13 else "#7fcf80" if x + y > 17 else "#9be393" for x, y in cells}})
-    fm.update(fine({**{(i, 15 - i): "#c9f5b8" for i in (2, 3, 4, 11, 12, 13)}, (0, 15): "#4a9a58", (-1, 16): "#4a9a58"}))
-    return smile(fm, 5, 10, 6)
+    cm = {**dict.fromkeys(ring(cells), "#4a9a58"), **{(x, y): "#b9f0a5" if x + y < 15 else "#83d284" for x, y in cells}}
+    veins = [(i, 15 - i) for i in range(3, 12)] + [(5, 9), (5, 8), (7, 10), (8, 10), (8, 6), (8, 5), (10, 7), (11, 7)]
+    return fine({**cm, **dict.fromkeys(veins + [(1, 14), (0, 15), (-1, 16)], "#4a9a58")})
 
 
-def _docker():
-    pal = {"#": "#3f7fbd", "o": "#86c6f7", "l": "#d9efff", "g": "#a8e6c4", "G": "#6cc79b", "p": "#ffb3cd", "P": "#f286a8",
-           "y": "#ffe08a", "Y": "#ecc052", "v": "#cdbbff", "V": "#a58ff0"}
-    return smile(fine(rows_cm([".....ggg..........", ".....GGG..........", "..pppyyyvvv.......", "..PPPYYYVVV..##.##",
-                               ".###########.#ooo#", "#ooooooooooo#.#o#.", "#oooooooooooo#oo#.", "#ooooooooooooooo#.",
-                               "#oooooooooooooo#..", "#oooooooooooooo#..", ".#lllllllllloo#...", "..#llllllllll#....",
-                               "...##########....."], pal)), 4, 9, 6)
+def _docker():                                                           # a whale that carries containers
+    pal = {"#": "#3f7fbd", "o": "#86c6f7", "l": "#d9efff", "L": "#b5dffc", "g": "#a8e6c4", "G": "#6cc79b", "p": "#ffb3cd",
+           "P": "#f286a8", "y": "#ffe08a", "Y": "#ecc052", "v": "#cdbbff", "V": "#a58ff0"}
+    return fine(rows_cm([".....ggg..........", ".....GGG..........", "..pppyyyvvv.......", "..PPPYYYVVV..##.##",
+                         ".###########.#ooo#", "#LLLLLLoooo#.#o#.", "#LLoooooooooo#oo#.", "#Looooooooooooo#..",
+                         "#oooooooooooooo#..", "#ooooooooooooo#..", ".#llllllllloo#...", "..#llllllllll#....",
+                         "...##########....."], pal))
 
 
-def _neo4j():
-    stick = {(round(-1 + i), round(16 - i * .8)) for i in range(20)}                     # one edge, three nodes
-    fm = fine({c: "#c08a55" for c in stick})
+def _neo4j():                                                            # three nodes on one edge
+    cm = {(round(-1 + i), round(16 - i * .8)): "#c08a55" for i in range(20)}
     ball = {(x, y) for x in range(5) for y in range(5)} - {(0, 0), (4, 0), (0, 4), (4, 4)}
     for ox, oy, cols in ((1, 10, ("#a6e3a1", "#d0f5c9", "#83cf86", "#4f9e5a")), (6, 6, ("#fffaf2", WHITE, "#efe4d6", "#b7a48f")),
                          (11, 2, ("#ffb3cd", "#ffd9e6", "#f796b8", "#d4688a"))):
-        fm.update(fine(blob({(x + ox, y + oy) for x, y in ball}, *cols, .5)))
-        fm.update(fine({(ox, oy + 3): BLUSH, (ox + 4, oy + 3): BLUSH}))
-        eyes(fm, (ox + 1, ox + 3), oy + 2, tall=1)
-        fm.update({(2 * ox + 4 + i, 2 * oy + 6): INK for i in (0, 1)})
-    return fm
+        cm.update(blob({(x + ox, y + oy) for x, y in ball}, *cols, .4))
+        cm[(ox + 1, oy + 1)] = WHITE
+    return fine(cm)
 
 
 def _mystery():
@@ -678,37 +630,43 @@ def _mystery():
     return fm
 
 
-def _onigiri():
-    cells = {(x, y + 1) for y, w in enumerate((2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 6)) for x in range(8 - w, 8 + w)}
-    fm = fine(blob(cells, "#fffdf8", WHITE, "#efe6da", "#b7a48f", .6))
-    fm.update(fine({(x, y): "#4f6f66" if y > 10 else "#64877c" for x in range(5, 11) for y in range(9, 13)}))
-    return smile(fm, 5, 10, 5)
-
-
-def _berry():
-    cells = {(x, y) for y in range(2, 14) for x in range(14) if abs(x + .5 - 7) < 5.8 * math.sqrt(max(0, 1 - ((y - 5) / 9) ** 2))}
-    fm = fine(blob(cells, "#ff7f9c", "#ffa7ba", "#ee5f81", "#c23f62"))
-    fm.update({(2 * x, 2 * y): "#ffe9a8" for x, y in ((3, 10), (10, 9), (7, 12), (5, 4), (9, 5), (2, 6), (11, 6), (6, 10))})
-    fm.update(fine(rows_cm(["...g..g..g...", ".gGgGgGgGgGg.", "..gG.gG.gG..."], {"g": "#5fae62", "G": "#8fd88a"}, 0, 0)))
-    return smile(fm, 4, 9, 6, blush="#ffc2ce")
-
-
-SNACK_ART = {
+ICONS = {
     "python": _python, "sql": _sql, "r": _r, "javascript": _javascript, "html": _html, "css": _css,
     "pytorch": _pytorch, "scikit-learn": _sklearn, "pandas": _pandas, "numpy": _numpy, "scipy": _scipy,
     "polars": _polars, "matplotlib": _matplotlib, "power bi": _powerbi, "excel": _excel, "spss": _spss,
-    "nosql": _nosql, "docker": _docker, "neo4j": _neo4j, "???": _mystery,
-    "onigiri": _onigiri, "berry": _berry}
+    "nosql": _nosql, "docker": _docker, "neo4j": _neo4j, "???": _mystery}
 
 
-def snack(name, cx, bottom, sc=4, asleep=False):
-    """Draw a snack centred on cx and standing on `bottom`."""
-    global SLEEPY
-    SLEEPY = asleep
-    fm = SNACK_ART[name]()
+def place(fm, cx, cy, sc, standing=False):
+    """Centre a half-cell drawing on (cx, cy), or stand it on that spot. `sc` is px per whole cell."""
     xs, ys = [c[0] for c in fm], [c[1] for c in fm]
-    half = sc / 2
-    return at(round(cx - (min(xs) + max(xs) + 1) / 2 * half), bottom - (max(ys) + 1) * half, half, paths(fm))
+    x, y = (min(xs) + max(xs) + 1) / 2, max(ys) + 1 if standing else (min(ys) + max(ys) + 1) / 2
+    return at(round(cx - x * sc / 2), round(cy - y * sc / 2), sc / 2, paths(fm))
+
+
+# ------------------------------------------------------------------ picnic snacks
+def smile(fm, x1, x2, y, asleep, blush=BLUSH):
+    """Eyes in columns x1 and x2 (closed when asleep), blush beside them and the cats' tiny ω mouth in between."""
+    for x in (x1, x2):
+        fm.update({(2 * x - 1 + i, 2 * y + 2): INK for i in range(4)} if asleep else fine({(x, y): INK, (x, y + 1): INK}))
+    fm.update(fine({(x, y + 2): blush for x in (x1 - 2, x1 - 1, x2 + 1, x2 + 2) if (2 * x, 2 * y + 4) in fm}))
+    fm.update({(x1 + x2 - 2 + i, 2 * y + 3 + j): INK for i, j in ((0, 0), (2, 0), (3, 0), (5, 0), (1, 1), (4, 1))})
+    return fm
+
+
+def onigiri(asleep):
+    cells = {(x, y + 1) for y, w in enumerate((2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 6)) for x in range(8 - w, 8 + w)}
+    fm = fine(blob(cells, "#fffdf8", WHITE, "#efe6da", "#b7a48f", .6))
+    fm.update(fine({(x, y): "#4f6f66" if y > 10 else "#64877c" for x in range(5, 11) for y in range(9, 13)}))
+    return smile(fm, 5, 10, 5, asleep)
+
+
+def berry(asleep):
+    cells = {(x, y) for y in range(2, 14) for x in range(14) if abs(x + .5 - 7) < 5.8 * math.sqrt(max(0, 1 - ((y - 5) / 9) ** 2))}
+    fm = fine(blob(cells, "#ff7f9c", "#ffa7ba", "#ee5f81", "#c23f62"))
+    fm.update({(2 * x, 2 * y): "#ffe9a8" for x, y in ((3, 10), (10, 9), (7, 12), (5, 4), (9, 5), (2, 6), (11, 6), (6, 10))})
+    fm.update(fine(rows_cm(["...g..g..g...", ".gGgGgGgGgGg.", "..gG.gG.gG..."], {"g": "#5fae62", "G": "#8fd88a"})))
+    return smile(fm, 4, 9, 6, asleep, "#ffc2ce")
 
 
 # ------------------------------------------------------------------ 1 · banner
@@ -808,7 +766,7 @@ def picnic(T):
     for k, (kind, x) in enumerate((("mochi", 19), ("yume", 70), ("mikan", 121))):
         s += cat(kind, x * c, 38 * c, c, night, k * 1.7)
         s += zzz((x + 25) * c + 4, 166, 4, k * 1.3) if night else ""
-    s += snack("onigiri", 58.5 * c, 60 * c, 4, night) + snack("berry", 109.5 * c, 60 * c, 4, night)
+    s += place(onigiri(night), 58.5 * c, 60 * c, 4, True) + place(berry(night), 109.5 * c, 60 * c, 4, True)
     if not night:
         # they talk one at a time
         for k, args in enumerate(((20, 157, "meow~", -30), (474, 161, "nya!", 6), (508, 161, "purr ♥", -30))):
@@ -911,7 +869,7 @@ def player_card(T):
 
 
 # ------------------------------------------------------------------ 5 · inventory
-INVENTORY = {  # every item is a pun on its skill, drawn in SNACK_ART
+INVENTORY = {  # the pictures are in ICONS
     "languages": ["python", "sql", "r", "javascript", "html", "css"],
     "ml + data libs": ["pytorch", "scikit-learn", "pandas", "numpy", "scipy", "polars", "matplotlib"],
     "tools": ["power bi", "excel", "spss", "nosql", "docker", "neo4j", "???"]}
@@ -931,7 +889,7 @@ def inventory(T):
         for r in range(rows):
             y = y0 + r * dy
             if r < len(items):
-                body += card(x, y, sw, sh, fill, T["edge"]) + snack(items[r], x + 32, y + sh // 2 + 14, 2, T["night"])
+                body += card(x, y, sw, sh, fill, T["edge"]) + place(ICONS[items[r]](), x + 32, y + sh // 2, 2)
                 body += text(items[r], x + 60, y + 12, 3, T["ink"], True)
             else:                                                        # room for one more
                 body += f'<g opacity=".45">{frame(x, y, -1, deep, 3)}</g>'
