@@ -3,7 +3,7 @@
 
 Run:  python3 assets/make_ghost.py      (writes ghost_*.svg next to this script)
 
-One calm colour family (white, lavender, dusk purple) and one mascot: a cat under a bedsheet.
+One calm colour family (white, lavender, dusk purple) and one mascot: a squishy cat ghost.
 The pixel font, the boxes and the skill icons come from make_assets.py.
 By day the ghosts are awake, by night they sleep.
 """
@@ -25,31 +25,45 @@ NIGHT = dict(night=True, ink="#f3effa", accent="#b3b5e4", edge="#7678a8", back="
              star="#8587b8", panel="#232433", chip="#30314a", line="#555780", wall="#3a3b56", halo="",
              letter=("#f3effa", WHITE, "#b9bbdd"), outline="#1f1f2c", dot="#a5a7d3")
 
-# ------------------------------------------------------------------ the cat ghost, on a grid of 36 x 30 cells
-SHEET = {(x, y) for y in range(4, 24) for x in range(36) if abs(x + .5 - 18) <= 8.4 + ((y - 4) / 19) ** 2.4 * 4.8}
-SHEET -= {(x, y) for x in range(15, 21) for y in (4,)}
-SHEET = SHEET.union(ell(12.5, 5, 4.2, 5), ell(23.5, 5, 4.2, 5),                           # round ears, then the wavy hem
-                    ell(5.6, 21.4, 3.8, 3.4), ell(30.4, 21.4, 3.8, 3.4),
-                    ell(10.5, 23.4, 4, 3.6), ell(18, 24.2, 4.4, 3.8), ell(25.5, 23.4, 4, 3.6))
-TAIL = ell(32.6, 14.6, 1.7, 1.7) | {(x, y) for y in range(15, 21) for x in (32, 33)}      # peeks out from behind
-MOUTHS = {"smile": ["#..##..#", ".##..##."], "oh": [".##.", "####", "####", ".##."], "pout": [".##.", "#..#"]}
+# ------------------------------------------------------------------ the cat ghost: a squishy loaf with a tiny face
+LOAF = ["........##..................##..............",
+        ".......#oo#................#oo#.............",
+        "......#oooo#..............#oooo#............",
+        "......#ooooo####......####ooooo#............",
+        "......#ooooooooo######ooooooooo#............",
+        ".....#oooooooooooooooooooooooooo#...........",
+        ".....#oooooooooooooooooooooooooo#...........",
+        "....#oooooooooooooooooooooooooooo#..........",
+        "...#oooooooooooooooooooooooooooooo#...###...",
+        "...#oooooooooooooooooooooooooooooo#..#ttt#..",
+        "..#oooooooooooooooooooooooooooooooo##ttttt#.",
+        "..#oooooooooooooooooooooooooooooooo##ttttt#.",
+        "..#oooooooooooooooooooooooooooooooo##ttttt#.",
+        "..#oooooooooooooooooooooooooooooooo#.#tttt#.",
+        ".#oooooooooooooooooooooooooooooooooo#ttttt#.",
+        ".#oooooooooooooooooooooooooooooooooo#tttt#..",
+        ".#oooooooooooooooooooooooooooooooooo#ttt#...",
+        ".#oooooooooooooooooooooooooooooooooo#tt#....",
+        ".#oooooooooooooooooooooooooooooooooo#tt#....",
+        ".#oooooooooooooooooooooooooooooooooo###.....",
+        "..##oooooooooooooooooooooooooooooo##........",
+        "....#oooooo#oooooo#oooooo#oooooo##..........",
+        ".....######.######.######.######............"]
+CHEEK = [".lllll.", "llpppll", "llpppll", ".lllll."]
+MOUTHS = {"calm": ["..##..", "##..##"], "smile": ["#..##..#", ".##..##."], "oh": [".##.", "#..#", ".##."]}
+LINE = "#2b2d52"
 
 
-def ghost(asleep, mood="smile", delay=0):
-    ink, blush = "#5f6199", "#f3d9ec"
-    tail = {**dict.fromkeys(ring(TAIL), LILAC), **dict.fromkeys(TAIL, "#e3e2f3")}
-    cm = {**dict.fromkeys(ring(SHEET), LILAC), **dict.fromkeys(SHEET, WHITE)}
-    low = {x: max(y for a, y in SHEET if a == x) for x, _ in SHEET}
-    cm.update({(x, y): "#e3e2f3" for x, y in SHEET if y > low[x] - 2})                    # folds along the hem
-    cm.update(dict.fromkeys([(12, 2), (11, 3), (12, 3), (13, 3), (23, 2), (22, 3), (23, 3), (24, 3)], "#e7dff2"))
-    for x in (7, 24):
-        cm.update(dict.fromkeys({(x + a, 15 + b) for a, b in rows_cells([".###.", "#####", "#####", ".###."])}, blush))
-    shut = {(x + i, 14): ink for x in (13, 22) for i in (-1, 0, 1)}
-    wide = {(x + i, y): ink for x in (12, 22) for i in (0, 1) for y in (13, 14)}
-    rows = MOUTHS["smile" if asleep else mood]
-    mouth = at(18 - len(rows[0]) / 4, 16.5, .5, paths(rows_cm(rows, {"#": ink})))
+def ghost(asleep, mood="calm", delay=0):
+    cm = rows_cm(LOAF, {"#": LINE, "o": WHITE, "t": "#b9bbdd"})
+    for x in (5, 26):
+        cm.update(rows_cm(CHEEK, {"l": "#ffe3e9", "p": "#ffc2cf"}, x, 12))
+    wide = {(x + i, y): LINE for x in (12, 24) for i in (0, 1) for y in (10, 11)}
+    shut = {(x + i, 11 - (i in (-1, 2))): LINE for x in (12, 24) for i in (-1, 0, 1, 2)}
+    rows = MOUTHS[mood]
+    mouth = at(19 - len(rows[0]) / 4, 11, .5, paths(rows_cm(rows, {"#": LINE})))
     eyes = paths(shut) if asleep else group(paths(wide), "eo", delay) + group(paths(shut), "ec", delay)
-    return group(paths(tail) + paths(cm) + mouth + eyes, "sl" if asleep else "br", delay)
+    return group(paths(cm) + mouth + eyes, "sl" if asleep else "br", delay)
 
 
 # ------------------------------------------------------------------ scenery
@@ -76,10 +90,8 @@ def framed(T, h, c, scene, over, label, css="", still=""):
 
 def banner(T):
     c, w, h, night = 4, 210, 72, T["night"]
-    s = paths({**sparkle(138, 40, 3, T["star"]), **sparkle(145, 34, 1, T["star"]), **sparkle(202, 9, 3, T["star"]),
-               **sparkle(5, 48, 2, T["star"])})
-    s += paths(clouds(w, h, 55, 13, T["far"], 4)) + paths(clouds(w, h, 62, 11, T["cloud"], -3))
-    s = s + at(148, 16, 1.5, ghost(night, "smile"))
+    s = paths({**sparkle(190, 14, 3, T["star"]), **sparkle(198, 21, 1, T["star"])}) + at(141, 28, 1.5, ghost(night))
+    s += paths(clouds(w, h, 61, 11, T["cloud"], -3))
     over = A.title("hi, i'm sidaporn", 40 + 264, 52, c, T)
     over += text("data scientist / data analyst", 44, 128, 3, T["ink"], True) + text("ai engineer", 44, 162, 3, T["accent"], True)
     return framed(T, h, c, s, over, "hi, i'm sidaporn. data scientist, data analyst, ai engineer. A cat ghost "
@@ -88,12 +100,8 @@ def banner(T):
 
 def footer(T):
     c, w, h, night = 4, 210, 50, T["night"]
-    s = paths({**sparkle(12, 9, 3, T["star"]), **sparkle(20, 17, 1, T["star"]), **sparkle(197, 9, 3, T["star"]),
-               **sparkle(189, 17, 1, T["star"])})
-    s += paths(clouds(w, h, 36, 12, T["far"], 5))
-    for k, mood in enumerate(("pout", "smile", "oh")):
-        s += at(50 + 37 * k, 18, 1, ghost(night, mood, k * 1.3))
-    s += paths(clouds(w, h, 43, 11, T["cloud"], -4))
+    s = "".join(at(32 + 51 * k, 19, 1, ghost(night, mood, k * 1.3)) for k, mood in enumerate(("smile", "calm", "oh")))
+    s += paths(clouds(w, h, 41, 11, T["cloud"], -4))
     return framed(T, h, c, s, ctext("thanks for visiting", W // 2, 30, 4, T["ink"]),
                   "Thanks for visiting. Three cat ghosts " + ("sleep" if night else "float") + " above the clouds")
 
@@ -121,8 +129,7 @@ FOCUS = ["llm agents", "rag eval", "clustering", "dashboards"]
 def profile(T):
     h = 280
     body = box(h, T) + card(24, 24, 208, 232, T["wall"], T["edge"], 4)
-    body += at(28, 28, 4, paths({**sparkle(7, 8, 3, T["star"]), **sparkle(43, 12, 2, T["star"])}))
-    body += at(38, 70, 5, ghost(T["night"], "smile", .3))
+    body += at(28, 28, 4, paths(sparkle(41, 9, 3, T["star"]))) + at(43, 98, 4, ghost(T["night"], "calm", .3))
     for i, (key, value) in enumerate(FACTS):
         body += text(key, 260, 30 + 40 * i, 4, T["accent"]) + text(value, 416, 30 + 40 * i, 4, T["ink"])
     body += text("focus", 260, 200, 4, T["accent"])
