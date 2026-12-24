@@ -256,8 +256,7 @@ def icon_dino():
     eye = "#1f5a43"
     wide = {(x, y): eye for x in (13, 18) for y in (3, 4)}
     shut = {(x + i, 4): eye for x in (13, 18) for i in (-1, 0, 1)}
-    mouth = {(30, 10): eye, (31, 11): eye, (32, 11): eye, (33, 10): eye}
-    body = card(4, 4, 112, 112, "#ffc9da", "#4a3448", 4, (2, 1)) + at(16, 22, 4, A.alive(cm, mouth, wide, shut, False, 1, 8, 10))
+    body = card(4, 4, 112, 112, "#ffc9da", "#4a3448", 4, (2, 1)) + at(16, 22, 4, A.alive(cm, {}, wide, shut, False, 1, 8, 10))
     return svg(120, 120, body, "long-neck dinosaur icon")
 
 
