@@ -3,7 +3,7 @@
 
 Run:  python3 assets/make_ghost.py      (writes ghost_*.svg next to this script)
 
-One calm colour family (white, lavender, dusk purple) and one mascot: a squishy cat ghost.
+One calm colour family (white, lavender, dusk purple) and one mascot: a very flat cat ghost.
 The pixel font, the boxes and the skill icons come from make_assets.py.
 By day the ghosts are awake, by night they sleep.
 """
@@ -25,43 +25,38 @@ NIGHT = dict(night=True, ink="#f3effa", accent="#b3b5e4", edge="#7678a8", back="
              star="#8587b8", panel="#232433", chip="#30314a", line="#555780", wall="#3a3b56", halo="",
              letter=("#f3effa", WHITE, "#b9bbdd"), outline="#1f1f2c", dot="#a5a7d3")
 
-# ------------------------------------------------------------------ the cat ghost: a squishy loaf with a tiny face
-LOAF = ["........##..................##..............",
-        ".......#oo#................#oo#.............",
-        "......#oooo#..............#oooo#............",
-        "......#ooooo####......####ooooo#............",
-        "......#ooooooooo######ooooooooo#............",
-        ".....#oooooooooooooooooooooooooo#...........",
-        ".....#oooooooooooooooooooooooooo#...........",
-        "....#oooooooooooooooooooooooooooo#..........",
-        "...#oooooooooooooooooooooooooooooo#...###...",
-        "...#oooooooooooooooooooooooooooooo#..#ttt#..",
-        "..#oooooooooooooooooooooooooooooooo##ttttt#.",
-        "..#oooooooooooooooooooooooooooooooo##ttttt#.",
-        "..#oooooooooooooooooooooooooooooooo##ttttt#.",
-        "..#oooooooooooooooooooooooooooooooo#.#tttt#.",
-        ".#oooooooooooooooooooooooooooooooooo#ttttt#.",
-        ".#oooooooooooooooooooooooooooooooooo#tttt#..",
-        ".#oooooooooooooooooooooooooooooooooo#ttt#...",
-        ".#oooooooooooooooooooooooooooooooooo#tt#....",
-        ".#oooooooooooooooooooooooooooooooooo#tt#....",
-        ".#oooooooooooooooooooooooooooooooooo###.....",
-        "..##oooooooooooooooooooooooooooooo##........",
-        "....#oooooo#oooooo#oooooo#oooooo##..........",
-        ".....######.######.######.######............"]
-CHEEK = [".lllll.", "llpppll", "llpppll", ".lllll."]
+# ------------------------------------------------------------------ the cat ghost: a sleepy puddle with a tiny face
+LOAF = ["..........#...............#...........",
+        "........##o#.............#o#..........",
+        ".......#oooo#...........#ooo#.........",
+        ".......#ooooo#........##ooooo#........",
+        ".......#oooooo########ooooooo#........",
+        "......#oooooooooooooooooooooo#........",
+        "......#ooooooooooooooooooooooo#.......",
+        "....##ooooooooooooooooooooooooo##.....",
+        "...#ooooooooooooooooooooooooooooo#....",
+        "..#ooooooooooooooooooooooooooooooo#...",
+        ".#ooooooooooooooooooooooooooooooooo#..",
+        "#ooooooooooooooooooooooooooooooooooo#.",
+        "#oooooooooooooooooooooooooooooooooooo#",
+        "#oooooooooooooooooooooooooooooooooooo#",
+        "#oooooooooooooooooooooooooooooooooooo#",
+        "#oooooooooooooooooooooooooooooooooooo#",
+        ".#oooooooooooooooooooooooooooooooooo#.",
+        "..##################################.."]
+CHEEK = [".lllll.", "lllllll", "lllllll", ".lllll."]
 MOUTHS = {"calm": ["..##..", "##..##"], "smile": ["#..##..#", ".##..##."], "oh": [".##.", "#..#", ".##."]}
 LINE = "#2b2d52"
 
 
 def ghost(asleep, mood="calm", delay=0):
-    cm = rows_cm(LOAF, {"#": LINE, "o": WHITE, "t": "#b9bbdd"})
-    for x in (5, 26):
-        cm.update(rows_cm(CHEEK, {"l": "#ffe3e9", "p": "#ffc2cf"}, x, 12))
-    wide = {(x + i, y): LINE for x in (12, 24) for i in (0, 1) for y in (10, 11)}
-    shut = {(x + i, 11 - (i in (-1, 2))): LINE for x in (12, 24) for i in (-1, 0, 1, 2)}
+    cm = rows_cm(LOAF, {"#": LINE, "o": WHITE})
+    for x in (5, 25):
+        cm.update(rows_cm(CHEEK, {"l": "#ffdbe3"}, x, 11))
+    wide = {(x + i, y): LINE for x in (12, 23) for i in (0, 1) for y in (9, 10)}
+    shut = {(x + i, 10 - (i in (-1, 2))): LINE for x in (12, 23) for i in (-1, 0, 1, 2)}
     rows = MOUTHS[mood]
-    mouth = at(19 - len(rows[0]) / 4, 11, .5, paths(rows_cm(rows, {"#": LINE})))
+    mouth = at(18.5 - len(rows[0]) / 4, 9.5, .5, paths(rows_cm(rows, {"#": LINE})))
     eyes = paths(shut) if asleep else group(paths(wide), "eo", delay) + group(paths(shut), "ec", delay)
     return group(paths(cm) + mouth + eyes, "sl" if asleep else "br", delay)
 
@@ -90,7 +85,7 @@ def framed(T, h, c, scene, over, label, css="", still=""):
 
 def banner(T):
     c, w, h, night = 4, 210, 72, T["night"]
-    s = paths({**sparkle(190, 14, 3, T["star"]), **sparkle(198, 21, 1, T["star"])}) + at(141, 28, 1.5, ghost(night))
+    s = paths({**sparkle(190, 14, 3, T["star"]), **sparkle(198, 21, 1, T["star"])}) + at(143, 40, 1.5, ghost(night))
     s += paths(clouds(w, h, 61, 11, T["cloud"], -3))
     over = A.title("hi, i'm sidaporn", 40 + 264, 52, c, T)
     over += text("data scientist / data analyst", 44, 128, 3, T["ink"], True) + text("ai engineer", 44, 162, 3, T["accent"], True)
@@ -100,7 +95,7 @@ def banner(T):
 
 def footer(T):
     c, w, h, night = 4, 210, 50, T["night"]
-    s = "".join(at(32 + 51 * k, 19, 1, ghost(night, mood, k * 1.3)) for k, mood in enumerate(("smile", "calm", "oh")))
+    s = "".join(at(36 + 50 * k, 28, 1, ghost(night, mood, k * 1.3)) for k, mood in enumerate(("smile", "calm", "oh")))
     s += paths(clouds(w, h, 41, 11, T["cloud"], -4))
     return framed(T, h, c, s, ctext("thanks for visiting", W // 2, 30, 4, T["ink"]),
                   "Thanks for visiting. Three cat ghosts " + ("sleep" if night else "float") + " above the clouds")
@@ -129,7 +124,7 @@ FOCUS = ["llm agents", "rag eval", "clustering", "dashboards"]
 def profile(T):
     h = 280
     body = box(h, T) + card(24, 24, 208, 232, T["wall"], T["edge"], 4)
-    body += at(28, 28, 4, paths(sparkle(41, 9, 3, T["star"]))) + at(43, 98, 4, ghost(T["night"], "calm", .3))
+    body += at(28, 28, 4, paths(sparkle(41, 9, 3, T["star"]))) + at(52, 114, 4, ghost(T["night"], "calm", .3))
     for i, (key, value) in enumerate(FACTS):
         body += text(key, 260, 30 + 40 * i, 4, T["accent"]) + text(value, 416, 30 + 40 * i, 4, T["ink"])
     body += text("focus", 260, 200, 4, T["accent"])
