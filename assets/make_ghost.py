@@ -3,7 +3,7 @@
 
 Run:  python3 assets/make_ghost.py      (writes ghost_*.svg next to this script)
 
-One calm colour family (white, lavender, dusk purple) and one mascot: a very flat cat ghost.
+Soft pastels (pink, mint, sky, lavender, butter) and one mascot: a very flat cat ghost.
 The pixel font, the boxes and the skill icons come from make_assets.py.
 By day the ghosts are awake, by night they sleep.
 """
@@ -16,14 +16,16 @@ from make_assets import WHITE, at, card, ctext, ell, group, paths, ppath, ring, 
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 W = 840
-DUSK, LILAC, MIST = "#4d4f7c", "#8587b8", "#c5c7e6"
+PLUM = "#5b4766"
 
-DAY = dict(night=False, ink="#3c3e63", accent="#6a6ca3", edge=DUSK, back="#f1eff9", cloud="#c5c7e6", far="#dddcf0",
-           star="#a5a7d3", panel="#fbfaff", chip="#ecebf7", line="#b9bbdd", wall="#dddcf0", halo="",
-           letter=("#6a6ca3", "#8b8dc2", DUSK), outline=WHITE, dot="#a5a7d3")
-NIGHT = dict(night=True, ink="#f3effa", accent="#b3b5e4", edge="#7678a8", back="#1f1f2c", cloud="#6d6f9c", far="#3a3b56",
-             star="#8587b8", panel="#232433", chip="#30314a", line="#555780", wall="#3a3b56", halo="",
-             letter=("#f3effa", WHITE, "#b9bbdd"), outline="#1f1f2c", dot="#a5a7d3")
+DAY = dict(night=False, ink=PLUM, accent="#c4567f", edge="#c3aeea", back="#fff1f6", cloud="#ffcfe0", far="#e6dbff",
+           stars=("#ffd873", "#b9a4f2", "#8fd6b4"), panel="#fffbfd", wall="#ffe0ea", halo="",
+           tints=(("#ffe6ee", "#ffb9cf"), ("#e0f7ea", "#a5dfc1"), ("#e2f2ff", "#a9d3f5"), ("#fff5d1", "#f3d68a")),
+           letter=("#f48bb0", "#ffb0ca", "#de6f98"), outline=WHITE, dot="#b79df0")
+NIGHT = dict(night=True, ink="#fff0f6", accent="#ffb3cd", edge="#a893dc", back="#2b2542", cloud="#c79bc4", far="#6f61a3",
+             stars=("#ffe08f", "#cdbbff", "#a5e6c8"), panel="#2a2440", wall="#4a3f70", halo="",
+             tints=(("#4d3557", "#a86a90"), ("#2f4d57", "#64a591"), ("#33446e", "#7196cc"), ("#51464f", "#b59b66")),
+             letter=("#ffb0ca", "#ffd3e1", "#ee8fb1"), outline="#2b2542", dot="#cdbbff")
 
 # ------------------------------------------------------------------ the cat ghost: a sleepy puddle with a tiny face
 LOAF = ["..........#...............#...........",
@@ -52,7 +54,7 @@ LINE = "#2b2d52"
 def ghost(asleep, mood="calm", delay=0):
     cm = rows_cm(LOAF, {"#": LINE, "o": WHITE})
     for x in (5, 25):
-        cm.update(rows_cm(CHEEK, {"l": "#ffdbe3"}, x, 11))
+        cm.update(rows_cm(CHEEK, {"l": "#ffbfd0"}, x, 11))
     wide = {(x + i, y): LINE for x in (12, 23) for i in (0, 1) for y in (9, 10)}
     shut = {(x + i, 10 - (i in (-1, 2))): LINE for x in (12, 23) for i in (-1, 0, 1, 2)}
     rows = MOUTHS[mood]
@@ -85,8 +87,8 @@ def framed(T, h, c, scene, over, label, css="", still=""):
 
 def banner(T):
     c, w, h, night = 4, 210, 72, T["night"]
-    s = paths({**sparkle(190, 14, 3, T["star"]), **sparkle(198, 21, 1, T["star"])}) + at(143, 40, 1.5, ghost(night))
-    s += paths(clouds(w, h, 61, 11, T["cloud"], -3))
+    s = paths({**sparkle(190, 14, 3, T["stars"][0]), **sparkle(198, 21, 1, T["stars"][1]), **sparkle(181, 21, 1, T["stars"][2])}) + at(143, 40, 1.5, ghost(night))
+    s = paths(clouds(w, h, 56, 13, T["far"], 5)) + s + paths(clouds(w, h, 61, 11, T["cloud"], -3))
     over = A.title("hi, i'm sidaporn", 40 + 264, 52, c, T)
     over += text("data scientist / data analyst", 44, 128, 3, T["ink"], True) + text("ai engineer", 44, 162, 3, T["accent"], True)
     return framed(T, h, c, s, over, "hi, i'm sidaporn. data scientist, data analyst, ai engineer. A cat ghost "
@@ -96,7 +98,7 @@ def banner(T):
 def footer(T):
     c, w, h, night = 4, 210, 50, T["night"]
     s = "".join(at(36 + 50 * k, 28, 1, ghost(night, mood, k * 1.3)) for k, mood in enumerate(("smile", "calm", "oh")))
-    s += paths(clouds(w, h, 41, 11, T["cloud"], -4))
+    s = paths(clouds(w, h, 36, 13, T["far"], 5)) + s + paths(clouds(w, h, 41, 11, T["cloud"], -4))
     return framed(T, h, c, s, ctext("thanks for visiting", W // 2, 30, 4, T["ink"]),
                   "Thanks for visiting. Three cat ghosts " + ("sleep" if night else "float") + " above the clouds")
 
@@ -108,7 +110,7 @@ def box(h, T):
 
 def typing(T):
     """The typing box of make_assets.py in the quiet colours."""
-    t = dict(A.NIGHT if T["night"] else A.DAY, ink=T["ink"], edge=T["edge"], typing=T["panel"], ear=T["line"])
+    t = dict(A.NIGHT if T["night"] else A.DAY, ink=T["ink"], edge=T["edge"], typing=T["panel"], ear=T["tints"][0][1])
     lines, A.LINES = A.LINES, LINES
     out = A.typing(t).replace(A.PINK, T["accent"])
     A.LINES = lines
@@ -124,13 +126,13 @@ FOCUS = ["llm agents", "rag eval", "clustering", "dashboards"]
 def profile(T):
     h = 280
     body = box(h, T) + card(24, 24, 208, 232, T["wall"], T["edge"], 4)
-    body += at(28, 28, 4, paths(sparkle(41, 9, 3, T["star"]))) + at(52, 114, 4, ghost(T["night"], "calm", .3))
+    body += at(28, 28, 4, paths(sparkle(41, 9, 3, T["stars"][0]))) + at(52, 114, 4, ghost(T["night"], "calm", .3))
     for i, (key, value) in enumerate(FACTS):
         body += text(key, 260, 30 + 40 * i, 4, T["accent"]) + text(value, 416, 30 + 40 * i, 4, T["ink"])
     body += text("focus", 260, 200, 4, T["accent"])
     for i, name in enumerate(FOCUS):
         x, y, wide = 416 + i % 2 * 192, 188 + i // 2 * 40, (184, 208)[i % 2]
-        body += card(x, y, wide, 34, T["chip"], T["line"]) + ctext(name, x + wide // 2, y + 7, 3, T["ink"])
+        body += card(x, y, wide, 34, *T["tints"][i]) + ctext(name, x + wide // 2, y + 7, 3, T["ink"])
     return svg(W, h, body, "Profile. " + ". ".join(f"{k}: {v.strip('.')}" for k, v in FACTS) + ". focus: " + ", ".join(FOCUS))
 
 
@@ -141,25 +143,30 @@ def skills(T):
     body = box(h, T)
     for c, (name, items) in enumerate(groups.items()):
         x = x0 + c * dx
-        body += at(x + 4, 27, 3, paths(sparkle(3, 3, 3, T["accent"]))) + text(name, x + 34, 28, 3, T["accent"], True)
+        body += at(x + 4, 27, 3, paths(sparkle(3, 3, 3, T["tints"][c][1]))) + text(name, x + 34, 28, 3, T["ink"], True)
         for r, item in enumerate(items):
             y = y0 + r * dy
-            body += card(x, y, sw, sh, T["chip"], T["line"]) + A.place(A.ICONS[item](), x + 32, y + sh // 2, 2)
+            body += card(x, y, sw, sh, *T["tints"][c]) + A.place(A.ICONS[item](), x + 32, y + sh // 2, 2)
             body += text(item, x + 60, y + 12, 3, T["ink"], True)
     return svg(W, h, body, "Skills. " + ". ".join(f"{k}: {', '.join(v)}" for k, v in groups.items()))
 
 
 def divider():
-    cm = {**sparkle(140, 3, 3, LILAC), **sparkle(128, 3, 1, LILAC), **sparkle(152, 3, 1, LILAC)}
-    cm.update({(x, 3): MIST for a, b in ((60, 120), (161, 221)) for x in range(a, b, 2)})
+    pink, mint, sky, butter, lilac = "#ffa9c5", "#8fd6b4", "#92c8f2", "#f7cd6b", "#b9a4f2"
+    cm = {**sparkle(140, 3, 3, lilac), **sparkle(128, 3, 1, pink), **sparkle(152, 3, 1, mint)}
+    for k, x in enumerate((*range(80, 121, 8), *range(160, 201, 8))):
+        cm.update({(x + i, 3): (pink, butter, mint, sky)[k % 4] for i in (0, 1)})
     return svg(W, 21, at(0, 0, 3, paths(cm)), "divider")
+
+
+FACES = {"about": ("#ffe0ea", "#ffb3cb"), "projects": ("#fff3cb", "#f5d583"), "skills": ("#daf5e6", "#9fdcbd"),
+         "contact": ("#dff0ff", "#a3cff4"), "linkedin": ("#dff0ff", "#a3cff4"), "email": ("#ffe0ea", "#ffb3cb"),
+         "cv": ("#e9e0ff", "#bfa9f5")}
 
 
 def button(key):
     label, icon, *_ = A.BUTTONS[key]
-    main = key == "cv"                                            # the CV is the one to press
-    face, lip = ("#d3d4ee", LILAC) if main else ("#f6f5fc", MIST)
-    return A.button(label, icon, face, lip).replace(A.PL, DUSK).replace(A.PINK_D, LILAC)
+    return A.button(label, icon, *FACES[key]).replace(A.PL, PLUM)
 
 
 if __name__ == "__main__":
