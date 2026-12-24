@@ -260,50 +260,41 @@ def icon_dino():
     return svg(120, 120, body, "long-neck dinosaur icon")
 
 
-SNAKE = ["........###..........####.......",
-         ".....###ooo###.....##ooo###.....",
-         "....#ooooooooo##.##oooooooo##...",
-         "...#ooooooooooo##ooooooooooo##..",
-         "..#oooooooooooooooooooooooooo#..",
-         ".##oooogggggooooooooggggggoooo#.",
-         ".#ooooggg#ggggoooooggg##gggooo#.",
-         ".#ooogg##.##gggooogg##..#ggoooo#",
-         ".#ooogg#....#gggggg#.....#ggooo#",
-         "#oooog#......##ggg#......#ggooo#",
-         "#oooog#.......####.......#ggooo#",
-         "#oooog#...######.........#ggooo#",
-         "#oooogg#.#hhhhhh#........#ggooo#",
-         ".#ooogg##hhhhhhhh#......#ggoooo#",
-         ".#oooog#hhhhhhhhhh#.....#ggooo##",
-         ".##ooog#hhhhhhhhhhh#...#ggoooo#.",
-         "..#oooo#hhhhhhhhhhh#...#ggoooo#.",
-         "...#oooo#hhhhhhhhhh#..#ggoooo#..",
-         "...#ooooo#hhhhhhhh#..#ggoooo##..",
-         "....#ooooo########..#gggoooo#...",
-         ".....#oooooooo##...#gggoooo#....",
-         "......#oooooo##...##ggoooo#.....",
-         ".......##ooo##...##ggoooo##.....",
-         "........####.....#ggoooo##......",
-         "................#ggoooo##.......",
-         ".......#########ggoooo##........",
-         ".....##gggggggggggoooo#.........",
-         "...##ggooooooogggoooo#..........",
-         "..#goooooooooooooooo#...........",
-         ".#gooo#####oooooooo#............",
-         ".#####....####ooo##.............",
-         "..............###..............."]
+SNAKE = ["....####........####....",
+         "..##oooo##....##oooo##..",
+         ".#oooooooo#..#oooooooo#.",
+         ".#ooooooooo##ooooooooo#.",
+         "#oooggggooooooooggggooo#",
+         "#oog####ggoooogg####goo#",
+         "#oog#..##ggoogg##..#goo#",
+         "#oog#....##gg##....#goo#",
+         "#oog#......##......#goo#",
+         "#oog#..#####.......#goo#",
+         "#oog#.#hhhhh#......#goo#",
+         "#oogg#hhhhhhh#.....#goo#",
+         ".#oog#hhhhhhh#....#goo#.",
+         ".#ooo#hhhhhhh#....#goo#.",
+         "..#ooo#hhhhh#....#goo#..",
+         "..#oooo#####....#goo#...",
+         "...#oooooo#....#goo#....",
+         "....##ooo#....#goo#.....",
+         "......###....#goo#......",
+         "....########ggoo#.......",
+         "..##ggggggggooo#........",
+         ".#ggooooooooo##.........",
+         "#go####oooo##...........",
+         "###....####............."]
 
 
 def icon_snake():
-    """A pink python curled into a heart, in the same frame as the other project icon. It blinks and flicks its tongue."""
+    """A pink python curled into a heart, in the same frame as the other project icon. Same pixel size as the dinosaur. It blinks and flicks its tongue."""
     line, eye = "#b8456c", "#4a2438"
     cm = rows_cm(SNAKE, {"#": line, "o": "#ff9fbd", "g": "#a5e0b4", "h": "#ffd9e4"})
-    wide = {(x, y): eye for x in (13, 14) for y in (13, 14, 15)}
-    wide[(13, 13)] = WHITE
-    shut = {(x, 14): eye for x in (12, 13, 14, 15)}
-    tongue = dict.fromkeys([(20, 16), (21, 16), (22, 15), (22, 17)], "#d92b5f")
+    wide = {(10, y): eye for y in (11, 12)}
+    shut = {(x, 12): eye for x in (9, 10, 11)}
+    tongue = dict.fromkeys([(14, 12), (15, 12), (16, 11), (16, 13)], "#d92b5f")
     snake = paths(cm) + group(paths(tongue), "fl") + group(paths(wide), "eo", 3) + group(paths(shut), "ec", 3)
-    body = card(4, 4, 112, 112, "#fff4c7", "#4a3448", 4, (2, 1)) + at(12, 12, 3, snake)
+    body = card(4, 4, 112, 112, "#fff4c7", "#4a3448", 4, (2, 1)) + at(12, 12, 4, snake)
     return svg(120, 120, body, "snake curled into a heart")
 
 
