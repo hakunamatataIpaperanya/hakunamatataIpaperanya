@@ -21,11 +21,13 @@ PLUM = "#5b4766"
 DAY = dict(night=False, ink=PLUM, accent="#c4567f", edge="#c3aeea", back="#fff1f6", cloud="#ffcfe0", far="#e6dbff",
            stars=("#ffd873", "#b9a4f2", "#8fd6b4"), panel="#fffbfd", wall="#ffe0ea", halo="",
            tints=(("#ffe6ee", "#ffb9cf"), ("#e0f7ea", "#a5dfc1"), ("#e2f2ff", "#a9d3f5"), ("#fff5d1", "#f3d68a")),
-           letter=("#f48bb0", "#ffb0ca", "#de6f98"), outline=WHITE, dot="#b79df0")
+           letter=("#f48bb0", "#ffb0ca", "#de6f98"), outline=WHITE, dot="#b79df0",
+           planets=(("#cdbcf8", "#e2d7ff", "#b5a0ee", "#ffb3cb"), ("#a9dff0", "#cdeefa", "#86c9e2", ""), ("#ffd9a8", "#ffe9cb", "#f8c184", "")))
 NIGHT = dict(night=True, ink="#fff0f6", accent="#ffb3cd", edge="#a893dc", back="#2b2542", cloud="#c79bc4", far="#6f61a3",
              stars=("#ffe08f", "#cdbbff", "#a5e6c8"), panel="#2a2440", wall="#4a3f70", halo="",
              tints=(("#4d3557", "#a86a90"), ("#2f4d57", "#64a591"), ("#33446e", "#7196cc"), ("#51464f", "#b59b66")),
-             letter=("#ffb0ca", "#ffd3e1", "#ee8fb1"), outline="#2b2542", dot="#cdbbff")
+             letter=("#ffb0ca", "#ffd3e1", "#ee8fb1"), outline="#2b2542", dot="#cdbbff",
+             planets=(("#a48fe0", "#c3b2f2", "#836dc4", "#ffb3cd"), ("#7fc0da", "#a9dcec", "#5f9fc0", ""), ("#f0bd8c", "#ffd9b0", "#d39c6c", "")))
 
 # ------------------------------------------------------------------ the cat ghost: a sleepy puddle with a tiny face
 LOAF = ["..........#...............#...........",
@@ -71,6 +73,23 @@ def sparkle(x, y, r, col):
     return dict.fromkeys(cells | middle, col)
 
 
+def planet(x, y, r, tint, ringed=False):
+    """A small flat planet: one colour, a lighter top, a darker band and maybe a ring."""
+    base, light, dark, hoop = tint
+    ball = ell(x, y, r, r)
+    cm = {c: light if (c[0] + .5 - x) + (c[1] + .5 - y) < -r * .75 else dark if (c[0] + .5 - x) + (c[1] + .5 - y) > r * .8 else base
+          for c in ball}
+    if ringed:
+        outer, inner = ell(x, y, r * 1.95, r * .62), ell(x, y, r * 1.95 - 1.3, r * .62 - 1)
+        cm.update({c: hoop for c in outer - inner if c not in ball or c[1] >= y})
+    return cm
+
+
+def dust(T, spots):
+    """Tiny one-cell stars in turning colours."""
+    return {spot: T["stars"][k % 3] for k, spot in enumerate(spots)}
+
+
 def clouds(w, h, y, r, col, shift=0):
     """A scalloped bank of cloud from row `y` down."""
     cells = {(x, b) for x in range(w) for b in range(y + 4, h)}
@@ -87,7 +106,11 @@ def framed(T, h, c, scene, over, label, css="", still=""):
 
 def banner(T):
     c, w, h, night = 4, 210, 72, T["night"]
-    s = paths({**sparkle(190, 14, 3, T["stars"][0]), **sparkle(198, 21, 1, T["stars"][1]), **sparkle(181, 21, 1, T["stars"][2])}) + at(143, 40, 1.5, ghost(night))
+    lilac, blue, peach = T["planets"]
+    s = paths({**dust(T, ((8, 5), (30, 3), (76, 4), (108, 6), (6, 38), (70, 50), (100, 44), (128, 38), (136, 51), (150, 20), (172, 4), (206, 30),
+                          (34, 53), (152, 5))),
+               **sparkle(160, 12, 3, T["stars"][0]), **sparkle(203, 7, 2, T["stars"][2]),
+               **planet(186, 17, 7, lilac, True), **planet(135, 41, 3.5, blue), **planet(168.5, 28.5, 2.6, peach)}) + at(143, 40, 1.5, ghost(night))
     s = paths(clouds(w, h, 56, 13, T["far"], 5)) + s + paths(clouds(w, h, 61, 11, T["cloud"], -3))
     over = A.title("hi, i'm sidaporn", 40 + 264, 52, c, T)
     over += text("data scientist / data analyst", 44, 128, 3, T["ink"], True) + text("ai engineer", 44, 162, 3, T["accent"], True)
@@ -97,7 +120,11 @@ def banner(T):
 
 def footer(T):
     c, w, h, night = 4, 210, 50, T["night"]
-    s = "".join(at(36 + 50 * k, 28, 1, ghost(night, mood, k * 1.3)) for k, mood in enumerate(("smile", "calm", "oh")))
+    lilac, blue, peach = T["planets"]
+    s = paths({**dust(T, ((8, 22), (30, 4), (44, 20), (58, 4), (84, 3), (128, 4), (150, 20), (156, 3), (196, 25), (205, 8), (3, 6))),
+               **sparkle(40, 11, 2, T["stars"][0]), **sparkle(172, 7, 2, T["stars"][1]),
+               **planet(20, 14, 5, peach), **planet(187, 15, 5, lilac, True), **planet(166.5, 21.5, 2.6, blue)})
+    s += "".join(at(36 + 50 * k, 28, 1, ghost(night, mood, k * 1.3)) for k, mood in enumerate(("smile", "calm", "oh")))
     s = paths(clouds(w, h, 36, 13, T["far"], 5)) + s + paths(clouds(w, h, 41, 11, T["cloud"], -4))
     return framed(T, h, c, s, ctext("thanks for visiting", W // 2, 30, 4, T["ink"]),
                   "Thanks for visiting. Three cat ghosts " + ("sleep" if night else "float") + " above the clouds")
@@ -126,7 +153,9 @@ FOCUS = ["llm agents", "rag eval", "clustering", "dashboards"]
 def profile(T):
     h = 280
     body = box(h, T) + card(24, 24, 208, 232, T["wall"], T["edge"], 4)
-    body += at(28, 28, 4, paths(sparkle(41, 9, 3, T["stars"][0]))) + at(52, 114, 4, ghost(T["night"], "calm", .3))
+    body += at(28, 28, 4, paths({
+        **sparkle(42, 8, 2, T["stars"][0]), **planet(12, 11, 5, T["planets"][0], True), **planet(39, 45, 3, T["planets"][1]),
+        **dust(T, ((25, 5), (31, 14), (5, 25), (45, 22), (8, 47), (22, 48)))})) + at(52, 114, 4, ghost(T["night"], "calm", .3))
     for i, (key, value) in enumerate(FACTS):
         body += text(key, 260, 30 + 40 * i, 4, T["accent"]) + text(value, 416, 30 + 40 * i, 4, T["ink"])
     body += text("focus", 260, 200, 4, T["accent"])

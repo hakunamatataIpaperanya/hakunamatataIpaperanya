@@ -2,7 +2,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_banner_night.svg">
-    <img src="assets/ghost_banner_day.svg" width="840" alt="Hi, I'm Sidaporn: data scientist, data analyst, AI engineer. A cat ghost floats above the clouds">
+    <img src="assets/ghost_banner_day.svg" width="840" alt="Hi, I'm Sidaporn: data scientist, data analyst, AI engineer. A cat ghost floats above the clouds, among small planets and stars">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_typing_night.svg">
@@ -87,6 +87,6 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_footer_night.svg">
-    <img src="assets/ghost_footer_day.svg" width="840" alt="Thanks for visiting. Three cat ghosts float above the clouds">
+    <img src="assets/ghost_footer_day.svg" width="840" alt="Thanks for visiting. Three cat ghosts float above the clouds, among small planets and stars">
   </picture>
 </p>
