@@ -260,6 +260,53 @@ def icon_dino():
     return svg(120, 120, body, "long-neck dinosaur icon")
 
 
+SNAKE = [".......####..........###........",
+         ".....###ooo##.....###ooo###.....",
+         "...##oooooooo##.##ooooooooo#....",
+         "..##ooooooooooo##ooooooooooo#...",
+         "..#oooooooooooooooooooooooooo#..",
+         ".#ooooggggggoooooooogggggoooo##.",
+         ".#oooggg##gggooooogggg#gggoooo#.",
+         "#oooogg#..##ggoooggg##.##ggooo#.",
+         "#ooogg#.....#gggggg#....#ggooo#.",
+         "#ooogg#......#ggg##......#goooo#",
+         "#ooogg#.......####.......#goooo#",
+         "#ooogg#.........######...#goooo#",
+         "#ooogg#........#hhhhhh#.#ggoooo#",
+         "#oooogg#......#hhhhhhhh##ggooo#.",
+         "##ooogg#.....#hhhhhhhhhh#goooo#.",
+         ".#oooogg#...#hhhhhhhhhhh#gooo##.",
+         ".#oooogg#...#hhhhhhhccch#oooo#..",
+         "..#oooogg#..#hhhhhhhccc#oooo#...",
+         "..##oooogg#..#hhhhhhhh#ooooo#...",
+         "...#ooooggg#..########ooooo#....",
+         "....#ooooggg#...##oooooooo#.....",
+         ".....#oooogg##...##oooooo#......",
+         ".....##oooogg##...##ooo##.......",
+         "......##oooogg#.....####........",
+         ".......##oooogg#................",
+         "........##oooogg#########.......",
+         ".........#ooooggggggggggg##.....",
+         "..........#oooogggooooooogg##...",
+         "...........#oooooooooooooooog#..",
+         "............#oooooooo#####ooog#.",
+         ".............##ooo####....#####.",
+         "...............###.............."]
+
+
+def icon_snake():
+    """A pink python curled into a heart, in the same frame as the other project icon. It blinks and flicks its tongue."""
+    line, eye = "#b8456c", "#4a2438"
+    cm = rows_cm(SNAKE, {"#": line, "o": "#ff9fbd", "g": "#a5e0b4", "h": "#ffd9e4", "c": "#ff6f9b"})
+    wide = {(x, y): eye for x in (17, 18) for y in (13, 14, 15)}
+    wide[(17, 13)] = WHITE
+    shut = {(x, 14): eye for x in (16, 17, 18, 19)}
+    tongue = dict.fromkeys([(11, 16), (10, 16), (9, 15), (9, 17)], "#d92b5f")
+    snake = paths(cm) + group(paths(tongue), "fl") + group(paths(wide), "eo", 3) + group(paths(shut), "ec", 3)
+    body = card(4, 4, 112, 112, "#fff4c7", "#4a3448", 4, (2, 1)) + at(12, 12, 3, snake)
+    return svg(120, 120, body, "snake curled into a heart")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for draw in (banner, typing, profile, skills, footer):
@@ -268,5 +315,6 @@ if __name__ == "__main__":
             A.save(f"ghost_{draw.__name__}_{'night' if T['night'] else 'day'}.svg", draw(T))
     A.save("ghost_divider.svg", divider())
     A.save("ghost_icon_dino.svg", icon_dino())
+    A.save("ghost_icon_snake.svg", icon_snake())
     for key in A.BUTTONS:
         A.save(f"ghost_button_{key}.svg", button(key))

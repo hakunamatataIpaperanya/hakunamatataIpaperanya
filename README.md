@@ -52,7 +52,7 @@
       <a href="https://github.com/hakunamatataIpaperanya/project-jurassic">repo</a> · <a href="https://project-jurassic.roject--urassic.workers.dev">live demo ↗</a>
     </td>
     <td width="50%" valign="top">
-      <img src="assets/icon_snek.svg" width="64" align="left" alt="snake">
+      <img src="assets/ghost_icon_snake.svg" width="64" align="left" alt="pink snake curled into a heart">
       <b>Discovery Piscine @ 42 Bangkok</b><br><sub>python bootcamp · side quest</sub>
       <br clear="left">
       From the very first <code>print(42)</code> to the final boss, <b>RUSH: Checkmate</b>, all logged as a pixel adventure.<br>
