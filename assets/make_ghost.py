@@ -228,6 +228,39 @@ def button(key):
     return A.button(label, icon, *FACES[key]).replace(A.PL, PLUM)
 
 
+DINO = ["............########..",
+        "...........#llllllll#.",
+        "..........#oooooooooo#",
+        "..........#oooooooooo#",
+        "..........#oooooooooo#",
+        "..........#occoooocco#",
+        "........p.#oooooooooo#",
+        ".......pp##ooooooooo#.",
+        ".##...p..#oooooo####..",
+        "#oo#.pp##looooo#......",
+        "#ooo####lloooooo#.....",
+        ".#oolllllooooooo#.....",
+        ".#oooooooooosooo#.....",
+        "..#ooosooooooooo#.....",
+        "...#ooooowwwoooo#.....",
+        "....#oooowwwoooo#.....",
+        "....#ooo####ooo#......",
+        "....#ooo#..#ooo#......",
+        "....#####..#####......"]
+
+
+def icon_dino():
+    """A little long-neck for the fossil project, in the same frame as the original project icons."""
+    cm = rows_cm(DINO, {"#": "#379b72", "o": "#b4edd0", "l": "#dcf9ea", "s": "#8fdab6", "w": "#f4fff9", "p": "#ff8fb1",
+                        "c": "#ff9fc0"})
+    eye = "#1f5a43"
+    wide = {(x, y): eye for x in (13, 18) for y in (3, 4)}
+    shut = {(x + i, 4): eye for x in (13, 18) for i in (-1, 0, 1)}
+    mouth = {(30, 10): eye, (31, 11): eye, (32, 11): eye, (33, 10): eye}
+    body = card(4, 4, 112, 112, "#ffc9da", "#4a3448", 4, (2, 1)) + at(16, 22, 4, A.alive(cm, mouth, wide, shut, False, 1, 8, 10))
+    return svg(120, 120, body, "long-neck dinosaur icon")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for draw in (banner, typing, profile, skills, footer):
@@ -235,5 +268,6 @@ if __name__ == "__main__":
             A.OUT = OUT
             A.save(f"ghost_{draw.__name__}_{'night' if T['night'] else 'day'}.svg", draw(T))
     A.save("ghost_divider.svg", divider())
+    A.save("ghost_icon_dino.svg", icon_dino())
     for key in A.BUTTONS:
         A.save(f"ghost_button_{key}.svg", button(key))

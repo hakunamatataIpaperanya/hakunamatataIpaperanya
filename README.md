@@ -43,7 +43,7 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="assets/icon_dinocat.svg" width="64" align="left" alt="cat in a dino costume">
+      <img src="assets/ghost_icon_dino.svg" width="64" align="left" alt="little long-neck dinosaur">
       <b>Project Jurassic</b><br><sub>Thailand fossil atlas · senior project</sub>
       <br clear="left">
       Predicts where fossils are likely to be found and identifies what you found. AUC <b>0.887</b> on unseen areas, with in-browser ONNX models on Cloudflare.<br>
