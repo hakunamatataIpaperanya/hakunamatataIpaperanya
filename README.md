@@ -17,6 +17,8 @@
   <a href="#contact"><img src="assets/ghost_button_contact.svg" alt="Contact"></a>
 </p>
 
+<p align="center"><sub>☀️ light mode: the cats are awake &nbsp;·&nbsp; 🌙 dark mode: the cats are asleep</sub></p>
+
 <p align="center"><img src="assets/ghost_divider.svg" width="840" alt=""></p>
 
 <a id="about"></a>
