@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/ghost_profile_night.svg">
-    <img src="assets/ghost_profile_day.svg" width="840" alt="Profile. Name: Sidaporn J. Role: data scientist. School: KMITL DSBA. Goal: AI engineer. Focus: LLM agents, RAG evaluation, clustering, dashboards">
+    <img src="assets/ghost_profile_day.svg" width="840" alt="Profile. A cat ghost lives in a pastel pocket pet toy. Name: Sidaporn J. Role: data scientist. School: KMITL DSBA. Goal: AI engineer. Focus: LLM agents, RAG evaluation, clustering, dashboards">
   </picture>
 </p>
 

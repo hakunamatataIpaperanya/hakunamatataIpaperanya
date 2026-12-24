@@ -150,19 +150,49 @@ FACTS = [("name", "sidaporn j."), ("role", "data scientist"), ("school", "KMITL 
 FOCUS = ["llm agents", "rag eval", "clustering", "dashboards"]
 
 
+def tamagotchi(x, y, T):
+    """The cat ghost lives in an egg-shaped toy with a keychain loop, a screen and three buttons. One cell is 4 px."""
+    night = T["night"]
+    shell, light, dark, line = ("#e9a3c0", "#f7c3d6", "#c983a6", "#8f5a80") if night else ("#ffc4d8", "#ffe1eb", "#f8a5c2", "#d9779c")
+    glass, ground = ("#3b3463", "#5a4f8c") if night else ("#e6f8ee", "#bfe8d0")
+    egg = ell(27, 34, 26, 27.5)
+    loop = ell(27, 4.5, 4, 4) - ell(27, 4.5, 2, 2)
+    cm = {**dict.fromkeys(ring(loop), line), **dict.fromkeys(loop, T["stars"][0])}
+    cm.update({**dict.fromkeys(ring(egg), line), **dict.fromkeys(egg, shell)})
+    cm.update(dict.fromkeys(egg - ell(25.6, 32.4, 26, 27.5), dark))
+    cm.update(dict.fromkeys((ell(24, 31, 20.5, 22) - ell(25.4, 32.6, 20.5, 22)) & {(a, b) for a in range(22) for b in range(24)}, light))
+    frame, window = ({(a + dx, b + dy) for a, b in A.tile(w, h)} for w, h, dx, dy in ((38, 30, 8, 17), (34, 26, 10, 19)))
+    cm.update({**dict.fromkeys(ring(frame), line), **dict.fromkeys(frame, WHITE if not night else "#fbe3ee"), **dict.fromkeys(window, glass)})
+    cm.update({c: ground for c in window if c[1] > 41})
+    for k, bx in enumerate((17, 27, 37)):                                                   # three buttons
+        knob = ell(bx, 54.5, 2.6, 2.6)
+        cm.update({**dict.fromkeys(ring(knob), line), **dict.fromkeys(knob, T["planets"][(2, 1, 0)[k]][1])})
+    s = at(x, y, 4, paths(cm))
+    s += "".join(A.heart(x + 50 + 17 * k, y + 85, 2) for k in range(4))                      # how happy it is
+    s += at(x + 32, y + 72, 4, paths({**sparkle(30, 5, 1, T["stars"][0]), **dust(T, ((23, 9), (5, 11), (33, 11)))}))
+    pet = at(x + 51, y + 119, 3, ghost(night, "calm", .3))
+    s += pet if night else f'<g class="pet">{pet}</g>'
+    if night:
+        z = {"#": T["stars"][1]}
+        s += '<g class="zz">' + at(x + 143, y + 107, 3, paths(rows_cm(["####", "..#.", ".#..", "####"], z))) + "</g>"
+    return s
+
+
 def profile(T):
     h = 280
-    body = box(h, T) + card(24, 24, 208, 232, T["wall"], T["edge"], 4)
-    body += at(28, 28, 4, paths({
-        **sparkle(42, 8, 2, T["stars"][0]), **planet(12, 11, 5, T["planets"][0], True), **planet(39, 45, 3, T["planets"][1]),
-        **dust(T, ((25, 5), (31, 14), (5, 25), (45, 22), (8, 47), (22, 48)))})) + at(52, 114, 4, ghost(T["night"], "calm", .3))
+    body = box(h, T) + tamagotchi(18, 16, T)
     for i, (key, value) in enumerate(FACTS):
         body += text(key, 260, 30 + 40 * i, 4, T["accent"]) + text(value, 416, 30 + 40 * i, 4, T["ink"])
     body += text("focus", 260, 200, 4, T["accent"])
     for i, name in enumerate(FOCUS):
         x, y, wide = 416 + i % 2 * 192, 188 + i // 2 * 40, (184, 208)[i % 2]
         body += card(x, y, wide, 34, *T["tints"][i]) + ctext(name, x + wide // 2, y + 7, 3, T["ink"])
-    return svg(W, h, body, "Profile. " + ". ".join(f"{k}: {v.strip('.')}" for k, v in FACTS) + ". focus: " + ", ".join(FOCUS))
+    css = (".pet{animation:pet 10s steps(1) infinite}@keyframes pet{0%,50%{transform:none}8%,42%{transform:translateX(-3px)}"
+           "16%,34%{transform:translateX(-6px)}25%{transform:translateX(-9px)}58%,92%{transform:translateX(3px)}"
+           "66%,84%{transform:translateX(6px)}75%{transform:translateX(9px)}}"
+           ".zz{animation:zz 4s steps(1) infinite}@keyframes zz{50%{transform:translateY(-4px)}}")
+    return svg(W, h, body, "Profile. A cat ghost " + ("sleeps" if T["night"] else "walks") + " in a pastel pocket pet toy. "
+               + ". ".join(f"{k}: {v.strip('.')}" for k, v in FACTS) + ". focus: " + ", ".join(FOCUS), css)
 
 
 def skills(T):
